@@ -51,6 +51,8 @@ docker compose up --build -d
 
 Приложение: http://localhost:3000. Сервис `app` при старте применяет миграции и загружает seed, `worker` ждёт готовности `app` и запускает обработчик очереди. База лежит в volume `app-data` (`/data/app.db`).
 
+`ORIGIN=http://localhost:3000` обязателен для adapter-node: без него он считает, что приложение работает за HTTPS-прокси, и формы получают ошибку «Cross-site POST form submissions are forbidden». Если открываете приложение не по `http://localhost:3000`, поправьте `ORIGIN` в `docker-compose.yml` (и, при необходимости, `trustedOrigins` в `svelte.config.js`). При локальном запуске `node build` тоже задайте `ORIGIN` (например, `http://localhost:3000`).
+
 Остановить: `docker compose down`. Полностью сбросить базу: `docker compose down -v` (удалит volume).
 
 ## Переменные окружения
@@ -60,6 +62,7 @@ docker compose up --build -d
 | `DATABASE_PATH` | файл SQLite | `data/app.db` |
 | `REDIS_URL` | подключение к Redis | `redis://127.0.0.1:6379` |
 | `PORT`, `HOST` | адрес production-сервера adapter-node | `3000`, `0.0.0.0` (в Docker) |
+| `ORIGIN` | внешний адрес приложения для adapter-node и проверки CSRF форм | `http://localhost:3000` в Docker |
 
 ## Рецепты
 
