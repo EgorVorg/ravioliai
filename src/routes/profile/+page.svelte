@@ -1,0 +1,217 @@
+<script lang="ts">
+	import * as Alert from '$lib/components/ui/alert';
+	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+
+	let { data, form } = $props();
+
+	let likedSearch = $state('');
+	let dislikedSearch = $state('');
+
+	const likedIngredients = $derived(
+		data.ingredients.filter((i) => i.name.toLowerCase().includes(likedSearch.toLowerCase()))
+	);
+	const dislikedIngredients = $derived(
+		data.ingredients.filter((i) => i.name.toLowerCase().includes(dislikedSearch.toLowerCase()))
+	);
+</script>
+
+<div class="space-y-6">
+	<div>
+		<h1 class="text-2xl font-semibold">Профиль</h1>
+		<p class="text-sm text-muted-foreground">
+			Применяется при следующей сборке меню. Уже собранное меню не меняется.
+		</p>
+	</div>
+
+	{#if form?.errors?.length}
+		<Alert.Root variant="destructive">
+			<Alert.Title>Не удалось сохранить</Alert.Title>
+			<Alert.Description>
+				<ul class="list-inside list-disc">
+					{#each form.errors as error}
+						<li>{error}</li>
+					{/each}
+				</ul>
+			</Alert.Description>
+		</Alert.Root>
+	{/if}
+	{#if form?.saved}
+		<Alert.Root>
+			<Alert.Title>Сохранено</Alert.Title>
+			<Alert.Description>Профиль обновлён.</Alert.Description>
+		</Alert.Root>
+	{/if}
+
+	<form method="POST" class="space-y-6">
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Основное</Card.Title>
+				<Card.Description>Приёмы пищи, порции и ограничения.</Card.Description>
+			</Card.Header>
+			<Card.Content class="space-y-5">
+				<div class="grid gap-4 sm:grid-cols-3">
+					<div class="space-y-2">
+						<Label for="servings">Порций на приём пищи</Label>
+						<Input
+							id="servings"
+							name="servings"
+							type="number"
+							min="1"
+							max="12"
+							value={data.profile.servings}
+							required
+						/>
+					</div>
+					<div class="space-y-2">
+						<Label for="diet">Диета</Label>
+						<select
+							id="diet"
+							name="diet"
+							class="h-8 w-full rounded-none border border-input bg-background px-2 text-sm"
+						>
+							{#each data.diets as diet}
+								<option value={diet.code} selected={data.profile.diet === diet.code}>
+									{diet.label}
+								</option>
+							{/each}
+						</select>
+					</div>
+					<div class="space-y-2">
+						<Label for="maxCookTimeMin">Макс. время готовки, мин</Label>
+						<Input
+							id="maxCookTimeMin"
+							name="maxCookTimeMin"
+							type="number"
+							min="5"
+							max="600"
+							placeholder="без ограничения"
+							value={data.profile.maxCookTimeMin ?? ''}
+						/>
+					</div>
+				</div>
+
+				<fieldset class="space-y-2">
+					<legend class="text-sm font-medium">Какие приёмы пищи планировать</legend>
+					<div class="flex flex-wrap gap-4">
+						{#each data.meals as meal}
+							<label class="flex items-center gap-2 text-sm">
+								<input
+									type="checkbox"
+									name="meals"
+									value={meal.code}
+									checked={data.profile.meals.includes(meal.code)}
+									class="size-4 accent-primary"
+								/>
+								{meal.label}
+							</label>
+						{/each}
+					</div>
+				</fieldset>
+
+				<fieldset class="space-y-2">
+					<legend class="text-sm font-medium">Аллергии (жёсткий фильтр)</legend>
+					<div class="grid gap-2 sm:grid-cols-3">
+						{#each data.allergens as allergen}
+							<label class="flex items-center gap-2 text-sm">
+								<input
+									type="checkbox"
+									name="allergens"
+									value={allergen.code}
+									checked={data.profile.allergens.includes(allergen.code)}
+									class="size-4 accent-primary"
+								/>
+								{allergen.label}
+							</label>
+						{/each}
+					</div>
+				</fieldset>
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Предпочтения</Card.Title>
+				<Card.Description>
+					Нелюбимые ингредиенты исключают рецепты, любимые — повышают их шансы.
+				</Card.Description>
+			</Card.Header>
+			<Card.Content class="space-y-5">
+				<fieldset class="space-y-2">
+					<legend class="text-sm font-medium">Кухни, которые нравятся</legend>
+					<div class="flex flex-wrap gap-4">
+						{#each data.cuisines as cuisine}
+							<label class="flex items-center gap-2 text-sm">
+								<input
+									type="checkbox"
+									name="likedCuisines"
+									value={cuisine}
+									checked={data.profile.likedCuisines.includes(cuisine)}
+									class="size-4 accent-primary"
+								/>
+								{cuisine}
+							</label>
+						{/each}
+					</div>
+					{#if data.cuisines.length === 0}
+						<p class="text-sm text-muted-foreground">
+							Рецептов пока нет — запустите <code>npm run db:seed</code>.
+						</p>
+					{/if}
+				</fieldset>
+
+				<div class="grid gap-5 md:grid-cols-2">
+					<fieldset class="space-y-2">
+						<legend class="text-sm font-medium">Люблю</legend>
+						<Input
+							placeholder="Поиск ингредиента"
+							bind:value={likedSearch}
+							aria-label="Поиск любимых ингредиентов"
+						/>
+						<div class="max-h-56 space-y-1 overflow-y-auto border p-2">
+							{#each likedIngredients as ingredient (ingredient.id)}
+								<label class="flex items-center gap-2 text-sm">
+									<input
+										type="checkbox"
+										name="likedIngredientIds"
+										value={ingredient.id}
+										checked={data.profile.likedIngredientIds.includes(ingredient.id)}
+										class="size-4 accent-primary"
+									/>
+									{ingredient.name}
+								</label>
+							{/each}
+						</div>
+					</fieldset>
+
+					<fieldset class="space-y-2">
+						<legend class="text-sm font-medium">Не люблю</legend>
+						<Input
+							placeholder="Поиск ингредиента"
+							bind:value={dislikedSearch}
+							aria-label="Поиск нелюбимых ингредиентов"
+						/>
+						<div class="max-h-56 space-y-1 overflow-y-auto border p-2">
+							{#each dislikedIngredients as ingredient (ingredient.id)}
+								<label class="flex items-center gap-2 text-sm">
+									<input
+										type="checkbox"
+										name="dislikedIngredientIds"
+										value={ingredient.id}
+										checked={data.profile.dislikedIngredientIds.includes(ingredient.id)}
+										class="size-4 accent-primary"
+									/>
+									{ingredient.name}
+								</label>
+							{/each}
+						</div>
+					</fieldset>
+				</div>
+			</Card.Content>
+		</Card.Root>
+
+		<Button type="submit">Сохранить профиль</Button>
+	</form>
+</div>

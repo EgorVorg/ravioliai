@@ -1,9 +1,48 @@
 <script lang="ts">
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
+	import { page } from '$app/state';
+	import { buttonVariants } from '$lib/components/ui/button';
 
 	let { children } = $props();
+
+	const links = [
+		{ href: '/', label: 'План' },
+		{ href: '/recipes', label: 'Рецепты' },
+		{ href: '/profile', label: 'Профиль' }
+	];
+
+	function isActive(href: string, pathname: string): boolean {
+		if (href === '/') return pathname === '/';
+		return pathname === href || pathname.startsWith(`${href}/`);
+	}
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
-{@render children()}
+<svelte:head>
+	<title>RavioliAI — меню на неделю</title>
+	<link rel="icon" href={favicon} />
+</svelte:head>
+
+<div class="min-h-screen bg-background text-foreground">
+	<header class="border-b">
+		<div class="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+			<a href="/" class="text-base font-semibold">RavioliAI</a>
+			<nav class="flex items-center gap-1">
+				{#each links as link (link.href)}
+					<a
+						href={link.href}
+						class={buttonVariants({
+							variant: isActive(link.href, page.url.pathname) ? 'default' : 'ghost',
+							size: 'sm'
+						})}
+					>
+						{link.label}
+					</a>
+				{/each}
+			</nav>
+		</div>
+	</header>
+	<main class="mx-auto max-w-5xl px-4 py-6">
+		{@render children()}
+	</main>
+</div>
