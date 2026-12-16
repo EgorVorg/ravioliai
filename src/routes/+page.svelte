@@ -4,10 +4,14 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button, buttonVariants } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
+	import * as Tabs from '$lib/components/ui/tabs';
+	import ShoppingList from '$lib/components/ShoppingList.svelte';
 	import { addDays } from '$lib/domain/dates';
 	import { MEAL_LABELS } from '$lib/domain/labels';
 
 	let { data, form } = $props();
+
+	let tab = $state('menu');
 
 	const days = $derived(
 		data.weekDates.map((date, index) => ({
@@ -126,6 +130,12 @@
 		</Card.Root>
 	{/if}
 
+	<Tabs.Root bind:value={tab}>
+		<Tabs.List>
+			<Tabs.Trigger value="menu">Меню</Tabs.Trigger>
+			<Tabs.Trigger value="shopping">Покупки</Tabs.Trigger>
+		</Tabs.List>
+		<Tabs.Content value="menu">
 	<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
 		{#each days as day (day.date)}
 			<Card.Root class="h-full">
@@ -155,4 +165,9 @@
 			</Card.Root>
 		{/each}
 	</div>
+		</Tabs.Content>
+		<Tabs.Content value="shopping">
+			<ShoppingList items={data.shopping ?? []} weekStart={data.weekStart} />
+		</Tabs.Content>
+	</Tabs.Root>
 </div>
