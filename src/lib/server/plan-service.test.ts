@@ -1,0 +1,130 @@
+import { it, expect } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { createDb, migrateDb, type Db } from './db/index';
+import { plans } from './db/schema';
+import { seedDatabase } from './seed';
+import { seedCatalog } from './seed-data/catalog';
+import { getProfile, saveProfile } from './profile';
+import {
+	getPlanSlots,
+	getPlanStatus,
+	getShoppingList,
+	recordPlanAttemptFailure,
+	requestPlanGeneration,
+	runPlanAttempt,
+	startPlanAttempt
+} from './plan-service';
+
+function seededDb(): Db {
+	const db = createDb(':memory:');
+	migrateDb(db);
+	seedDatabase(db);
+	return db;
+}
+
+it('runs an attempt to ready with slots and a shopping list', () => {
+	const db = seededDb();
+	const { attemptId } = startPlanAttempt('2026-12-21', getProfile(db), { db });
+	expect(getPlanStatus('2026-12-21', { db })?.generating).toBe(true);
+	expect(runPlanAttempt('2026-12-21', attemptId, seedCatalog, { db })).toBe('ready');
+	expect(getPlanStatus('2026-12-21', { db })).toMatchObject({
+		status: 'ready',
+		active: true,
+		generating: false,
+		lastError: null
+	});
+	const slots = getPlanSlots('2026-12-21', { db });
+	expect(slots).toHaveLength(21);
+	expect(new Set(slots.map((s) => s.recipeId)).size).toBe(21);
+	expect(getShoppingList('2026-12-21', { db })!.length).toBeGreaterThan(0);
+});
+
+it('uses the attempt snapshot even if the profile changed after enqueue', () => {
+	const db = seededDb();
+	const original = getProfile(db);
+	const { attemptId } = startPlanAttempt('2026-12-21', original, { db });
+	saveProfile({ ...original, servings: 5 }, db);
+	runPlanAttempt('2026-12-21', attemptId, seedCatalog, { db });
+	expect(
+		db.select().from(plans).where(eq(plans.weekStart, '2026-12-21')).get()?.profileSnapshot
+			?.servings
+	).toBe(2);
+});
+
+it('ignores a stale attempt', () => {
+	const db = seededDb();
+	const first = startPlanAttempt('2026-12-21', getProfile(db), { db });
+	const second = startPlanAttempt('2026-12-21', getProfile(db), { db });
+	expect(runPlanAttempt('2026-12-21', first.attemptId, seedCatalog, { db })).toBe('stale');
+	expect(getPlanStatus('2026-12-21', { db })?.generating).toBe(true);
+	expect(runPlanAttempt('2026-12-21', second.attemptId, seedCatalog, { db })).toBe('ready');
+});
+
+it('keeps the active plan when a regeneration fails', () => {
+	const db = seededDb();
+	const first = startPlanAttempt('2026-12-21', getProfile(db), { db });
+	runPlanAttempt('2026-12-21', first.attemptId, seedCatalog, { db });
+	const slotsBefore = getPlanSlots('2026-12-21', { db });
+	const impossible = {
+		...getProfile(db),
+		dislikedIngredientIds: seedCatalog.ingredients.map((i) => i.id)
+	};
+	const second = startPlanAttempt('2026-12-21', impossible, { db });
+	expect(runPlanAttempt('2026-12-21', second.attemptId, seedCatalog, { db })).toBe('failed');
+	expect(getPlanStatus('2026-12-21', { db })).toMatchObject({
+		status: 'ready',
+		active: true,
+		generating: false
+	});
+	expect(getPlanStatus('2026-12-21', { db })?.lastError).toBeTruthy();
+	expect(getPlanSlots('2026-12-21', { db })).toEqual(slotsBefore);
+});
+
+it('marks a first attempt failed when nothing is feasible', () => {
+	const db = seededDb();
+	const impossible = {
+		...getProfile(db),
+		dislikedIngredientIds: seedCatalog.ingredients.map((i) => i.id)
+	};
+	const { attemptId } = startPlanAttempt('2026-12-21', impossible, { db });
+	expect(runPlanAttempt('2026-12-21', attemptId, seedCatalog, { db })).toBe('failed');
+	expect(getPlanStatus('2026-12-21', { db })).toMatchObject({
+		status: 'failed',
+		active: false,
+		generating: false
+	});
+	expect(getPlanSlots('2026-12-21', { db })).toEqual([]);
+});
+
+it('does not leave the plan stuck when the queue is unavailable', async () => {
+	const db = seededDb();
+	const result = await requestPlanGeneration('2026-12-21', {
+		db,
+		enqueue: async () => {
+			throw new Error('Redis недоступен');
+		}
+	});
+	expect(result.ok).toBe(false);
+	expect(getPlanStatus('2026-12-21', { db })).toMatchObject({
+		status: 'failed',
+		active: false,
+		generating: false
+	});
+	expect(getPlanStatus('2026-12-21', { db })?.lastError).toBeTruthy();
+});
+
+it('records a queue failure on an existing active plan without touching it', () => {
+	const db = seededDb();
+	const first = startPlanAttempt('2026-12-21', getProfile(db), { db });
+	runPlanAttempt('2026-12-21', first.attemptId, seedCatalog, { db });
+	const slotsBefore = getPlanSlots('2026-12-21', { db });
+	const second = startPlanAttempt('2026-12-21', getProfile(db), { db });
+	recordPlanAttemptFailure('2026-12-21', second.attemptId, 'Ошибка очереди', { db });
+	expect(getPlanStatus('2026-12-21', { db })).toMatchObject({
+		status: 'ready',
+		active: true,
+		generating: false,
+		lastError: 'Ошибка очереди'
+	});
+	expect(getPlanSlots('2026-12-21', { db })).toEqual(slotsBefore);
+});
