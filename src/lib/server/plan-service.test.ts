@@ -113,6 +113,21 @@ it('does not leave the plan stuck when the queue is unavailable', async () => {
 	expect(getPlanStatus('2026-12-21', { db })?.lastError).toBeTruthy();
 });
 
+it('returns a friendly error and clears pending when Redis is unreachable on a cold queue', async () => {
+	const db = seededDb();
+	process.env.REDIS_URL = 'redis://127.0.0.1:6399';
+	const started = Date.now();
+	const result = await requestPlanGeneration('2026-12-21', { db, enqueueTimeoutMs: 1500 });
+	expect(result.ok).toBe(false);
+	expect(Date.now() - started).toBeLessThan(3000);
+	expect(getPlanStatus('2026-12-21', { db })).toMatchObject({
+		status: 'failed',
+		active: false,
+		generating: false
+	});
+	expect(getPlanStatus('2026-12-21', { db })?.lastError).toBeTruthy();
+}, 8000);
+
 it('records a queue failure on an existing active plan without touching it', () => {
 	const db = seededDb();
 	const first = startPlanAttempt('2026-12-21', getProfile(db), { db });

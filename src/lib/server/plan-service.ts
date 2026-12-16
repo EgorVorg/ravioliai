@@ -192,7 +192,10 @@ export function recordPlanAttemptFailure(
 
 export async function requestPlanGeneration(
 	weekStart: string,
-	deps: PlanServiceDeps & { enqueue?: (job: PlanJob) => Promise<void> } = {}
+	deps: PlanServiceDeps & {
+		enqueue?: (job: PlanJob) => Promise<void>;
+		enqueueTimeoutMs?: number;
+	} = {}
 ): Promise<{ ok: true; attemptId: string } | { ok: false; error: string }> {
 	if (!isValidWeekStart(weekStart)) {
 		return { ok: false, error: 'Некорректная неделя' };
@@ -202,12 +205,21 @@ export async function requestPlanGeneration(
 	const profile = getProfile(db);
 	const { attemptId } = startPlanAttempt(weekStart, profile, { db, now });
 	const enqueue = deps.enqueue ?? enqueuePlanJob;
+	const timeoutMs = deps.enqueueTimeoutMs ?? 5000;
+	let timer: ReturnType<typeof setTimeout> | undefined;
 	try {
-		await enqueue({ weekStart, attemptId });
+		await Promise.race([
+			enqueue({ weekStart, attemptId }),
+			new Promise<never>((_, reject) => {
+				timer = setTimeout(() => reject(new Error('Время ожидания очереди истекло')), timeoutMs);
+			})
+		]);
 	} catch {
 		const message = 'Не удалось поставить задачу в очередь. Проверьте, что Redis запущен.';
 		recordPlanAttemptFailure(weekStart, attemptId, message, { db, now });
 		return { ok: false, error: message };
+	} finally {
+		if (timer) clearTimeout(timer);
 	}
 	return { ok: true, attemptId };
 }

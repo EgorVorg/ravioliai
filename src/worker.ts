@@ -3,6 +3,7 @@ import { createRedisConnection, PLAN_QUEUE_NAME } from './lib/server/queue/conne
 import type { PlanJob } from './lib/server/queue/plan-queue';
 import { loadCatalog } from './lib/server/catalog';
 import { recordPlanAttemptFailure, runPlanAttempt } from './lib/server/plan-service';
+import { isTerminalJobFailure } from './lib/server/queue/job-failure';
 
 const connection = createRedisConnection('worker');
 
@@ -15,10 +16,13 @@ const worker = new Worker<PlanJob>(
 	{ connection, concurrency: 1 }
 );
 
+worker.on('error', (err) => {
+	console.error('Ошибка воркера:', err);
+});
+
 worker.on('failed', (job, err) => {
 	if (!job) return;
-	const attempts = job.opts.attempts ?? 1;
-	if (job.attemptsMade >= attempts) {
+	if (isTerminalJobFailure(job, err)) {
 		recordPlanAttemptFailure(job.data.weekStart, job.data.attemptId, err.message);
 	}
 });
