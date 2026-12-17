@@ -20,8 +20,8 @@
 
 <div class="space-y-6">
 	<div>
-		<h1 class="text-2xl font-semibold">Профиль</h1>
-		<p class="text-sm text-muted-foreground">
+		<h1 class="text-3xl font-semibold">Профиль</h1>
+		<p class="text-base text-muted-foreground">
 			Применяется при следующей сборке меню. Уже собранное меню не меняется.
 		</p>
 	</div>
@@ -48,8 +48,8 @@
 	<form method="POST" class="space-y-6">
 		<Card.Root>
 			<Card.Header>
-				<Card.Title>Основное</Card.Title>
-				<Card.Description>Приёмы пищи, порции и ограничения.</Card.Description>
+				<Card.Title class="text-base">Основное</Card.Title>
+				<Card.Description class="text-sm">Приёмы пищи, порции и ограничения.</Card.Description>
 			</Card.Header>
 			<Card.Content class="space-y-5">
 				<div class="grid gap-4 sm:grid-cols-3">
@@ -57,6 +57,7 @@
 						<Label for="servings">Порций на приём пищи</Label>
 						<Input
 							id="servings"
+							class="h-9 text-sm"
 							name="servings"
 							type="number"
 							min="1"
@@ -70,7 +71,7 @@
 						<select
 							id="diet"
 							name="diet"
-							class="h-8 w-full rounded-none border border-input bg-background px-2 text-sm"
+							class="h-9 w-full rounded-none border border-input bg-background px-3 text-base"
 						>
 							{#each data.diets as diet}
 								<option value={diet.code} selected={data.profile.diet === diet.code}>
@@ -83,6 +84,7 @@
 						<Label for="maxCookTimeMin">Макс. время готовки, мин</Label>
 						<Input
 							id="maxCookTimeMin"
+							class="h-9 text-sm"
 							name="maxCookTimeMin"
 							type="number"
 							min="5"
@@ -94,16 +96,16 @@
 				</div>
 
 				<fieldset class="space-y-2">
-					<legend class="text-sm font-medium">Какие приёмы пищи планировать</legend>
+					<legend class="text-base font-medium">Какие приёмы пищи планировать</legend>
 					<div class="flex flex-wrap gap-4">
 						{#each data.meals as meal}
-							<label class="flex items-center gap-2 text-sm">
+							<label class="flex items-center gap-2 text-base">
 								<input
 									type="checkbox"
 									name="meals"
 									value={meal.code}
 									checked={data.profile.meals.includes(meal.code)}
-									class="size-4 accent-primary"
+									class="size-5 accent-primary"
 								/>
 								{meal.label}
 							</label>
@@ -112,16 +114,16 @@
 				</fieldset>
 
 				<fieldset class="space-y-2">
-					<legend class="text-sm font-medium">Аллергии (жёсткий фильтр)</legend>
+					<legend class="text-base font-medium">Аллергии (жёсткий фильтр)</legend>
 					<div class="grid gap-2 sm:grid-cols-3">
 						{#each data.allergens as allergen}
-							<label class="flex items-center gap-2 text-sm">
+							<label class="flex items-center gap-2 text-base">
 								<input
 									type="checkbox"
 									name="allergens"
 									value={allergen.code}
 									checked={data.profile.allergens.includes(allergen.code)}
-									class="size-4 accent-primary"
+									class="size-5 accent-primary"
 								/>
 								{allergen.label}
 							</label>
@@ -133,23 +135,23 @@
 
 		<Card.Root>
 			<Card.Header>
-				<Card.Title>Предпочтения</Card.Title>
-				<Card.Description>
+				<Card.Title class="text-base">Предпочтения</Card.Title>
+				<Card.Description class="text-sm">
 					Нелюбимые ингредиенты исключают рецепты, любимые — повышают их шансы.
 				</Card.Description>
 			</Card.Header>
 			<Card.Content class="space-y-5">
 				<fieldset class="space-y-2">
-					<legend class="text-sm font-medium">Кухни, которые нравятся</legend>
+					<legend class="text-base font-medium">Кухни, которые нравятся</legend>
 					<div class="flex flex-wrap gap-4">
 						{#each data.cuisines as cuisine}
-							<label class="flex items-center gap-2 text-sm">
+							<label class="flex items-center gap-2 text-base">
 								<input
 									type="checkbox"
 									name="likedCuisines"
 									value={cuisine}
 									checked={data.profile.likedCuisines.includes(cuisine)}
-									class="size-4 accent-primary"
+									class="size-5 accent-primary"
 								/>
 								{cuisine}
 							</label>
@@ -164,21 +166,22 @@
 
 				<div class="grid gap-5 md:grid-cols-2">
 					<fieldset class="space-y-2">
-						<legend class="text-sm font-medium">Люблю</legend>
+						<legend class="text-base font-medium">Люблю</legend>
 						<Input
+							class="h-9 text-sm"
 							placeholder="Поиск ингредиента"
 							bind:value={likedSearch}
 							aria-label="Поиск любимых ингредиентов"
 						/>
-						<div class="max-h-56 space-y-1 overflow-y-auto border p-2">
+						<div class="max-h-64 space-y-1 overflow-y-auto rounded-lg border p-3">
 							{#each likedIngredients as ingredient (ingredient.id)}
-								<label class="flex items-center gap-2 text-sm">
+								<label class="flex items-center gap-2 text-base">
 									<input
 										type="checkbox"
 										name="likedIngredientIds"
 										value={ingredient.id}
 										checked={data.profile.likedIngredientIds.includes(ingredient.id)}
-										class="size-4 accent-primary"
+										class="size-5 accent-primary"
 									/>
 									{ingredient.name}
 								</label>
@@ -187,21 +190,22 @@
 					</fieldset>
 
 					<fieldset class="space-y-2">
-						<legend class="text-sm font-medium">Не люблю</legend>
+						<legend class="text-base font-medium">Не люблю</legend>
 						<Input
+							class="h-9 text-sm"
 							placeholder="Поиск ингредиента"
 							bind:value={dislikedSearch}
 							aria-label="Поиск нелюбимых ингредиентов"
 						/>
-						<div class="max-h-56 space-y-1 overflow-y-auto border p-2">
+						<div class="max-h-64 space-y-1 overflow-y-auto rounded-lg border p-3">
 							{#each dislikedIngredients as ingredient (ingredient.id)}
-								<label class="flex items-center gap-2 text-sm">
+								<label class="flex items-center gap-2 text-base">
 									<input
 										type="checkbox"
 										name="dislikedIngredientIds"
 										value={ingredient.id}
 										checked={data.profile.dislikedIngredientIds.includes(ingredient.id)}
-										class="size-4 accent-primary"
+										class="size-5 accent-primary"
 									/>
 									{ingredient.name}
 								</label>
@@ -212,6 +216,6 @@
 			</Card.Content>
 		</Card.Root>
 
-		<Button type="submit">Сохранить профиль</Button>
+		<Button type="submit" size="lg" class="text-sm">Сохранить профиль</Button>
 	</form>
 </div>

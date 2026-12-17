@@ -9,7 +9,8 @@ export const load = () => {
 			description: recipe.description,
 			mealTypes: recipe.mealTypes,
 			cuisine: recipe.cuisine,
-			cookTimeMin: recipe.cookTimeMin
+			cookTimeMin: recipe.cookTimeMin,
+			caloriesPerServing: recipe.caloriesPerServing
 		}))
 	};
 };

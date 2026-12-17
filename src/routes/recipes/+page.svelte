@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Badge } from '$lib/components/ui/badge';
-	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
+	import RecipeImage from '$lib/components/RecipeImage.svelte';
 	import { MEAL_LABELS } from '$lib/domain/labels';
 	import type { Meal } from '$lib/domain/types';
 
@@ -23,20 +23,20 @@
 </script>
 
 <div class="space-y-6">
-	<div class="flex flex-wrap items-end justify-between gap-3">
-		<div>
-			<h1 class="text-2xl font-semibold">Рецепты</h1>
-			<p class="text-sm text-muted-foreground">Все рецепты из базы.</p>
+	<div class="flex flex-wrap items-end justify-between gap-4">
+		<div class="space-y-1">
+			<h1 class="text-3xl font-semibold">Рецепты</h1>
+			<p class="text-base text-muted-foreground">Все рецепты из базы.</p>
 		</div>
-		<div class="flex flex-wrap gap-2">
+		<div class="flex flex-wrap items-center gap-2">
 			<Input
-				class="w-56"
+				class="h-10 w-64 text-sm"
 				placeholder="Поиск по названию"
 				bind:value={search}
 				aria-label="Поиск рецептов"
 			/>
 			<select
-				class="h-8 rounded-none border border-input bg-background px-2 text-sm"
+				class="h-10 rounded-none border border-input bg-background px-3 text-sm"
 				aria-label="Фильтр по приёму пищи"
 				value={meal}
 				onchange={(event) => (meal = event.currentTarget.value as 'all' | Meal)}
@@ -51,29 +51,38 @@
 	</div>
 
 	{#if filtered.length === 0}
-		<p class="text-sm text-muted-foreground">
+		<p class="text-base text-muted-foreground">
 			{data.recipes.length === 0
 				? 'Рецептов пока нет. Запустите npm run db:seed.'
 				: 'Ничего не найдено.'}
 		</p>
 	{:else}
-		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 			{#each filtered as recipe (recipe.id)}
-				<a href={`/recipes/${recipe.id}`} class="block">
-					<Card.Root class="h-full transition-colors hover:bg-muted/40">
-						<Card.Header>
-							<Card.Title class="text-base">{recipe.title}</Card.Title>
-							<Card.Description>{recipe.description}</Card.Description>
-						</Card.Header>
-						<Card.Content class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-							{#each recipe.mealTypes as mealType}
-								<Badge variant="outline">{MEAL_LABELS[mealType]}</Badge>
-							{/each}
-							<span>{recipe.cuisine}</span>
-							<span>·</span>
-							<span>{recipe.cookTimeMin} мин</span>
-						</Card.Content>
-					</Card.Root>
+				<a href={`/recipes/${recipe.id}`} class="group block">
+					<article
+						class="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
+					>
+						<RecipeImage
+							recipeId={recipe.id}
+							alt={recipe.title}
+							class="transition-transform duration-300 group-hover:scale-[1.03]"
+						/>
+						<div class="flex flex-1 flex-col gap-2 p-4">
+							<h2 class="text-lg leading-snug font-semibold">{recipe.title}</h2>
+							<p class="line-clamp-2 text-sm text-muted-foreground">{recipe.description}</p>
+							<div class="mt-auto flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
+								{#each recipe.mealTypes as mealType}
+									<Badge variant="outline">{MEAL_LABELS[mealType]}</Badge>
+								{/each}
+								<span>{recipe.cuisine}</span>
+								<span>·</span>
+								<span>{recipe.cookTimeMin} мин</span>
+								<span>·</span>
+								<span>≈ {recipe.caloriesPerServing} ккал</span>
+							</div>
+						</div>
+					</article>
 				</a>
 			{/each}
 		</div>

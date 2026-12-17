@@ -29,6 +29,7 @@ export const load = ({ params }) => {
 			cuisine: recipe.cuisine,
 			cookTimeMin: recipe.cookTimeMin,
 			servings: recipe.servings,
+			caloriesPerServing: recipe.caloriesPerServing,
 			steps: recipe.steps
 		},
 		ingredients,
