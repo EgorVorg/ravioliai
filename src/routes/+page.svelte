@@ -94,7 +94,7 @@
 		</div>
 	</div>
 
-	{#if form?.message}
+	{#if form && 'message' in form}
 		<Alert.Root variant="destructive">
 			<Alert.Title>Не получилось</Alert.Title>
 			<Alert.Description>{form.message}</Alert.Description>

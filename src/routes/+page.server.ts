@@ -1,9 +1,12 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { isDateOnly, mondayOf, toDateString, upcomingMonday, weekDates } from '$lib/domain/dates';
+import { MEALS, type Meal } from '$lib/domain/types';
 import { loadCatalog } from '$lib/server/catalog';
+import { replacePlanSlot } from '$lib/server/plan-replacement';
 import {
 	getPlanSlots,
 	getPlanStatus,
+	getPlanSummary,
 	getShoppingList,
 	requestPlanGeneration
 } from '$lib/server/plan-service';
@@ -19,7 +22,8 @@ export const load = ({ url }) => {
 		weekDates: weekDates(weekStart),
 		plan: getPlanStatus(weekStart),
 		slots: getPlanSlots(weekStart),
-		shopping: getShoppingList(weekStart)
+		shopping: getShoppingList(weekStart),
+		summary: getPlanSummary(weekStart)
 	};
 };
 
@@ -36,5 +40,31 @@ export const actions = {
 		const result = await requestPlanGeneration(weekStart);
 		if (!result.ok) return fail(503, { message: result.error });
 		redirect(303, `/?week=${weekStart}`);
+	},
+	replace: async ({ request }) => {
+		const form = await request.formData();
+		const weekStart = String(form.get('weekStart') ?? '');
+		const dayIndexRaw = String(form.get('dayIndex') ?? '');
+		const dayIndex = Number(dayIndexRaw);
+		const meal = String(form.get('meal') ?? '');
+		const recipeId = String(form.get('recipeId') ?? '');
+
+		if (!isDateOnly(weekStart) || mondayOf(weekStart) !== weekStart) {
+			return fail(400, { replaceError: 'Некорректная неделя' });
+		}
+		if (
+			!/^\d+$/.test(dayIndexRaw) ||
+			!Number.isInteger(dayIndex) ||
+			dayIndex < 0 ||
+			dayIndex > 6 ||
+			!MEALS.includes(meal as Meal) ||
+			recipeId.length === 0
+		) {
+			return fail(400, { replaceError: 'Некорректные параметры замены' });
+		}
+
+		const result = replacePlanSlot(weekStart, dayIndex, meal as Meal, recipeId);
+		if (!result.ok) return fail(400, { replaceError: result.error });
+		return { replaced: true as const };
 	}
 };
