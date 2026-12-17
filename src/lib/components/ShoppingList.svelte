@@ -11,6 +11,7 @@
 
 	const storageKey = $derived(`shopping:${weekStart}`);
 	const groups = $derived(buildGroups(items));
+	const checkedCount = $derived(items.filter((item) => checked[item.ingredientId]).length);
 
 	$effect(() => {
 		const key = storageKey;
@@ -66,40 +67,66 @@
 </script>
 
 {#if items.length === 0}
-	<p class="text-sm text-muted-foreground">Список появится после сборки меню.</p>
+	<div class="rounded-xl border bg-card p-6">
+		<p class="text-base text-muted-foreground">Список появится после сборки меню.</p>
+	</div>
 {:else}
 	<div class="space-y-4">
-		<div class="flex justify-end">
-			<Button variant="outline" size="sm" onclick={copyList}>
-				{copied ? 'Скопировано' : 'Скопировать список'}
-			</Button>
+		<div class="rounded-xl border bg-card p-4 sm:p-5">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div>
+					<p class="text-sm text-muted-foreground">Куплено</p>
+					<p class="text-xl font-semibold">{checkedCount} из {items.length}</p>
+				</div>
+				<Button variant="outline" class="text-sm" onclick={copyList}>
+					{copied ? 'Скопировано' : 'Скопировать список'}
+				</Button>
+			</div>
+			<div
+				class="mt-4 h-2 overflow-hidden rounded-full bg-muted"
+				role="progressbar"
+				aria-valuemin="0"
+				aria-valuemax={items.length}
+				aria-valuenow={checkedCount}
+				aria-label="Куплено продуктов"
+			>
+				<div
+					class="h-full rounded-full bg-primary transition-all duration-300"
+					style={`width: ${(checkedCount / items.length) * 100}%`}
+				></div>
+			</div>
 		</div>
+
 		{#each groups as group (group.category)}
-			<div class="space-y-1">
-				<h3 class="text-sm font-semibold">{CATEGORY_LABELS[group.category]}</h3>
-				<ul class="space-y-1">
+			<section class="rounded-xl border bg-card/60 p-4 sm:p-5">
+				<h3 class="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+					{CATEGORY_LABELS[group.category]}
+				</h3>
+				<ul class="mt-2 divide-y divide-border/70">
 					{#each group.items as item (item.ingredientId)}
-						<li
-							class="flex items-center justify-between gap-4 border-b border-dashed py-1 text-sm last:border-0"
-						>
-							<label class="flex cursor-pointer items-center gap-2">
+						<li class="flex items-center justify-between gap-4 py-2.5">
+							<label class="flex cursor-pointer items-center gap-3 text-base">
 								<input
 									type="checkbox"
-									class="size-4 accent-primary"
+									class="size-5 accent-primary"
 									checked={checked[item.ingredientId] ?? false}
 									onchange={(event) => toggle(item.ingredientId, event.currentTarget.checked)}
 								/>
-								<span class={checked[item.ingredientId] ? 'line-through' : ''}>
+								<span
+									class={checked[item.ingredientId]
+										? 'text-muted-foreground line-through'
+										: ''}
+								>
 									{item.name}
 								</span>
 							</label>
-							<span class="text-muted-foreground">
+							<span class="text-sm text-muted-foreground">
 								{formatAmount(item.amount, item.unit)}
 							</span>
 						</li>
 					{/each}
 				</ul>
-			</div>
+			</section>
 		{/each}
 	</div>
 {/if}
