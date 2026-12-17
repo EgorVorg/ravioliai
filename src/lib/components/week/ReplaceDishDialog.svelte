@@ -137,7 +137,7 @@
 
 				{#if error}
 					<p
-						class="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+						class="rounded-none border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
 						role="alert"
 					>
 						{error}
@@ -147,7 +147,7 @@
 				{#if placeholder === 'loading'}
 					<div class="space-y-2" aria-live="polite">
 						{#each Array(4) as _}
-							<div class="h-14 animate-pulse rounded-lg bg-muted"></div>
+							<div class="h-14 animate-pulse rounded-none bg-muted"></div>
 						{/each}
 						<p class="sr-only">Загружаем блюда…</p>
 					</div>
@@ -170,11 +170,11 @@
 										name="recipeId"
 										value={candidate.id}
 										disabled={submitting}
-										class="flex w-full items-center gap-3 rounded-lg border bg-card p-2 text-left transition hover:border-foreground/30 hover:bg-muted/50 disabled:opacity-60"
+										class="flex w-full items-center gap-3 rounded-none border bg-card p-2 text-left transition hover:border-foreground/30 hover:bg-muted/50 disabled:opacity-60"
 									>
 										<RecipeImage
 											recipeId={candidate.id}
-											class="size-12 shrink-0 rounded-md"
+											class="size-12 shrink-0 rounded-none"
 										/>
 										<span class="min-w-0 flex-1">
 											<span class="block truncate text-sm font-medium">

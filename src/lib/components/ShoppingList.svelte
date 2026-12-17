@@ -67,12 +67,12 @@
 </script>
 
 {#if items.length === 0}
-	<div class="rounded-xl border bg-card p-6">
+	<div class="rounded-none border bg-card p-6">
 		<p class="text-base text-muted-foreground">Список появится после сборки меню.</p>
 	</div>
 {:else}
 	<div class="space-y-4">
-		<div class="rounded-xl border bg-card p-4 sm:p-5">
+		<div class="rounded-none border bg-card p-4 sm:p-5">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<p class="text-sm text-muted-foreground">Куплено</p>
@@ -83,7 +83,7 @@
 				</Button>
 			</div>
 			<div
-				class="mt-4 h-2 overflow-hidden rounded-full bg-muted"
+				class="mt-4 h-2 overflow-hidden rounded-none bg-muted"
 				role="progressbar"
 				aria-valuemin="0"
 				aria-valuemax={items.length}
@@ -91,14 +91,14 @@
 				aria-label="Куплено продуктов"
 			>
 				<div
-					class="h-full rounded-full bg-primary transition-all duration-300"
+					class="h-full rounded-none bg-primary transition-all duration-300"
 					style={`width: ${(checkedCount / items.length) * 100}%`}
 				></div>
 			</div>
 		</div>
 
 		{#each groups as group (group.category)}
-			<section class="rounded-xl border bg-card/60 p-4 sm:p-5">
+			<section class="rounded-none border bg-card/60 p-4 sm:p-5">
 				<h3 class="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
 					{CATEGORY_LABELS[group.category]}
 				</h3>

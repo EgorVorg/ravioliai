@@ -11,7 +11,7 @@
 	<a href="/recipes" class="text-sm text-muted-foreground hover:underline">← Все рецепты</a>
 
 	<div class="grid gap-6 md:grid-cols-[minmax(0,360px)_1fr] md:items-start">
-		<RecipeImage recipeId={data.recipe.id} alt={data.recipe.title} class="rounded-xl border" />
+		<RecipeImage recipeId={data.recipe.id} alt={data.recipe.title} class="rounded-none border" />
 		<div class="space-y-2">
 			<h1 class="text-3xl font-semibold">{data.recipe.title}</h1>
 			<p class="text-base text-muted-foreground">{data.recipe.description}</p>

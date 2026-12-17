@@ -57,11 +57,11 @@
 				: 'Ничего не найдено.'}
 		</p>
 	{:else}
-		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
 			{#each filtered as recipe (recipe.id)}
 				<a href={`/recipes/${recipe.id}`} class="group block">
 					<article
-						class="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
+						class="flex h-full flex-col overflow-hidden rounded-none border bg-card transition duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
 					>
 						<RecipeImage
 							recipeId={recipe.id}

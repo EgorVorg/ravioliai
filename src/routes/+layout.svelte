@@ -26,7 +26,7 @@
 
 <div class="min-h-screen bg-background text-foreground">
 	<header class="border-b">
-		<div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+		<div class="mx-auto flex max-w-[1600px] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
 			<a href="/" class="text-lg font-semibold">RavioliAI</a>
 			<nav class="flex items-center gap-1">
 				{#each links as link (link.href)}
@@ -46,7 +46,7 @@
 			</nav>
 		</div>
 	</header>
-	<main class="mx-auto max-w-6xl px-4 py-8">
+	<main class="mx-auto max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8">
 		{@render children()}
 	</main>
 </div>

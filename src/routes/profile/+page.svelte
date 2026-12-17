@@ -173,7 +173,7 @@
 							bind:value={likedSearch}
 							aria-label="Поиск любимых ингредиентов"
 						/>
-						<div class="max-h-64 space-y-1 overflow-y-auto rounded-lg border p-3">
+						<div class="max-h-64 space-y-1 overflow-y-auto rounded-none border p-3">
 							{#each likedIngredients as ingredient (ingredient.id)}
 								<label class="flex items-center gap-2 text-base">
 									<input
@@ -197,7 +197,7 @@
 							bind:value={dislikedSearch}
 							aria-label="Поиск нелюбимых ингредиентов"
 						/>
-						<div class="max-h-64 space-y-1 overflow-y-auto rounded-lg border p-3">
+						<div class="max-h-64 space-y-1 overflow-y-auto rounded-none border p-3">
 							{#each dislikedIngredients as ingredient (ingredient.id)}
 								<label class="flex items-center gap-2 text-base">
 									<input

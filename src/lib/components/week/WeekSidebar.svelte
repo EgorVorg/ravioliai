@@ -20,7 +20,7 @@
 		<h1 class="text-2xl font-semibold">Меню на неделю</h1>
 	</div>
 
-	<div class="rounded-xl border bg-card p-4">
+	<div class="rounded-none border bg-card p-4">
 		<p class="text-sm text-muted-foreground">Средне в день</p>
 		<p class="mt-1 flex items-baseline gap-1 text-4xl font-semibold tracking-tight">
 			{#if summary}

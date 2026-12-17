@@ -123,7 +123,7 @@
 			<Tabs.Content value="menu" class="space-y-4">
 				{#if active}
 					{#if data.slots.length > 0}
-						<div class="rounded-xl border bg-card/40 px-4 sm:px-5">
+						<div class="rounded-none border bg-card/40 px-4 sm:px-5">
 							{#each days as day (day.date)}
 								{#if day.slots.length > 0}
 									<DayRow
@@ -147,11 +147,11 @@
 				{:else if generating}
 					<div class="space-y-4" aria-label="Собираем меню">
 						{#each days as day (day.date)}
-							<div class="animate-pulse space-y-3 rounded-xl border p-4">
-								<div class="h-4 w-40 rounded bg-muted"></div>
+							<div class="animate-pulse space-y-3 rounded-none border p-4">
+								<div class="h-4 w-40 rounded-none bg-muted"></div>
 								<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
 									{#each Array(3) as _}
-										<div class="h-16 rounded-lg bg-muted"></div>
+										<div class="h-16 rounded-none bg-muted"></div>
 									{/each}
 								</div>
 							</div>

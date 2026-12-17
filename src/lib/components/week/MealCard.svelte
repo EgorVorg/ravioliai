@@ -23,12 +23,12 @@
 </script>
 
 <article
-	class="group flex min-w-0 items-center gap-3 rounded-xl border bg-card p-2.5 transition duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
+	class="group flex min-w-0 items-center gap-3 rounded-none border bg-card p-2.5 transition duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
 >
 	<RecipeImage
 		recipeId={slot.recipeId}
 		emoji={MEAL_EMOJI[slot.meal]}
-		class="size-14 shrink-0 rounded-lg transition-transform duration-300 group-hover:scale-[1.03]"
+		class="size-14 shrink-0 rounded-none transition-transform duration-300 group-hover:scale-[1.03]"
 	/>
 	<div class="min-w-0 flex-1">
 		<p class="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
@@ -36,7 +36,7 @@
 		</p>
 		<a
 			href={`/recipes/${slot.recipeId}`}
-			class="block truncate text-base leading-snug font-medium hover:underline"
+			class="block text-base leading-snug font-medium break-words hover:underline"
 		>
 			{slot.title}
 		</a>
@@ -44,7 +44,7 @@
 	</div>
 	<button
 		type="button"
-		class="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-transparent text-muted-foreground opacity-60 transition hover:border-border hover:bg-muted hover:text-foreground hover:opacity-100 focus-visible:border-ring focus-visible:opacity-100 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30"
+		class="inline-flex size-8 shrink-0 items-center justify-center rounded-none border border-transparent text-muted-foreground opacity-60 transition hover:border-border hover:bg-muted hover:text-foreground hover:opacity-100 focus-visible:border-ring focus-visible:opacity-100 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30"
 		aria-label="Заменить блюдо"
 		disabled={disabled}
 		onclick={() => onReplace(slot)}
