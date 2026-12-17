@@ -1,10 +1,11 @@
-import type { Recipe } from '../../../domain/types';
+﻿import type { Recipe } from '../../../domain/types';
 import { recipe } from './recipe-builder';
 
 export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'chicken_baked_vegetables',
 		'Курица, запечённая с овощами',
+		450,
 		['dinner'],
 		'русская',
 		50,
@@ -29,6 +30,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'beef_stroganoff_mashed_potato',
 		'Бефстроганов с картофельным пюре',
+		520,
 		['dinner'],
 		'русская',
 		40,
@@ -54,6 +56,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'salmon_baked_broccoli',
 		'Лосось с брокколи в духовке',
+		420,
 		['dinner'],
 		'средиземноморская',
 		25,
@@ -78,6 +81,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'turkey_tomato_rice',
 		'Индейка в томатном соусе с рисом',
+		430,
 		['dinner'],
 		'средиземноморская',
 		35,
@@ -102,6 +106,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'pork_buckwheat_goulash',
 		'Свинина с гречкой',
+		540,
 		['dinner'],
 		'русская',
 		40,
@@ -127,6 +132,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'pollock_baked_vegetables',
 		'Минтай, запечённый с овощами',
+		330,
 		['dinner'],
 		'русская',
 		35,
@@ -151,6 +157,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'eggplant_cheese_bake',
 		'Баклажаны, запечённые с сыром',
+		350,
 		['dinner'],
 		'средиземноморская',
 		35,
@@ -175,6 +182,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'shrimp_rice_vegetables',
 		'Креветки с рисом и овощами',
+		400,
 		['dinner'],
 		'азиатская',
 		20,
@@ -199,6 +207,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'tofu_vegetables_soy',
 		'Тофу с овощами в соевом соусе',
+		380,
 		['dinner'],
 		'азиатская',
 		20,
@@ -223,6 +232,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'meatballs_potato',
 		'Котлеты из говяжьего фарша с картофелем',
+		520,
 		['dinner'],
 		'русская',
 		35,
@@ -247,6 +257,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'chicken_thigh_garlic_rice',
 		'Куриные бёдра с чесноком и рисом',
+		500,
 		['dinner'],
 		'средиземноморская',
 		35,
@@ -271,6 +282,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'chicken_cutlets_bulgur',
 		'Куриные котлеты с булгуром',
+		450,
 		['dinner'],
 		'русская',
 		35,
@@ -296,6 +308,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'cabbage_beans_stew',
 		'Тушёная капуста с фасолью',
+		280,
 		['dinner'],
 		'русская',
 		35,
@@ -320,6 +333,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'buckwheat_mushroom_sourcream',
 		'Гречка с грибами в сметане',
+		360,
 		['dinner'],
 		'русская',
 		30,
@@ -343,6 +357,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'pork_pepper_stew_rice',
 		'Свинина с болгарским перцем и рисом',
+		520,
 		['dinner'],
 		'венгерская',
 		35,
@@ -368,6 +383,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'cod_steamed_vegetables',
 		'Треска на пару с овощами',
+		300,
 		['dinner'],
 		'европейская',
 		25,
@@ -392,6 +408,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'chicken_mexican_rice',
 		'Курица по-мексикански с рисом',
+		460,
 		['dinner'],
 		'мексиканская',
 		30,
@@ -417,6 +434,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'lamb_vegetable_stew',
 		'Баранина с овощами',
+		530,
 		['dinner'],
 		'кавказская',
 		60,
@@ -442,6 +460,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'pasta_tuna',
 		'Паста с тунцом',
+		450,
 		['dinner'],
 		'итальянская',
 		20,
@@ -466,6 +485,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'mushroom_risotto',
 		'Ризотто с грибами',
+		470,
 		['dinner'],
 		'итальянская',
 		35,
@@ -490,6 +510,7 @@ export const dinnerRecipes: Recipe[] = [
 	recipe(
 		'chicken_breast_cheese_tomato',
 		'Куриная грудка с сыром и помидорами',
+		430,
 		['dinner'],
 		'европейская',
 		30,

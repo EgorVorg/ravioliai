@@ -1,10 +1,11 @@
-import type { Recipe } from '../../../domain/types';
+﻿import type { Recipe } from '../../../domain/types';
 import { recipe } from './recipe-builder';
 
 export const snackRecipes: Recipe[] = [
 	recipe(
 		'yogurt_berries_snack',
 		'Йогурт с черникой и мёдом',
+		180,
 		['snack'],
 		'русская',
 		5,
@@ -19,6 +20,7 @@ export const snackRecipes: Recipe[] = [
 	recipe(
 		'veggie_sticks_yogurt_dip',
 		'Овощные палочки с йогуртовым соусом',
+		120,
 		['snack'],
 		'европейская',
 		10,
@@ -38,6 +40,7 @@ export const snackRecipes: Recipe[] = [
 	recipe(
 		'cottage_cheese_raisins',
 		'Творог с изюмом и сметаной',
+		230,
 		['snack'],
 		'русская',
 		5,
@@ -52,6 +55,7 @@ export const snackRecipes: Recipe[] = [
 	recipe(
 		'nut_dried_fruit_mix',
 		'Смесь орехов и сухофруктов',
+		240,
 		['snack'],
 		'русская',
 		5,
@@ -66,6 +70,7 @@ export const snackRecipes: Recipe[] = [
 	recipe(
 		'banana_milk_smoothie',
 		'Бананово-шоколадный смузи',
+		260,
 		['snack'],
 		'европейская',
 		5,
@@ -84,6 +89,7 @@ export const snackRecipes: Recipe[] = [
 	recipe(
 		'apple_peanuts',
 		'Яблоко с арахисом',
+		210,
 		['snack'],
 		'русская',
 		5,
@@ -94,6 +100,7 @@ export const snackRecipes: Recipe[] = [
 	recipe(
 		'hummus_carrot',
 		'Хумус с морковью',
+		200,
 		['snack'],
 		'ближневосточная',
 		15,
@@ -114,6 +121,7 @@ export const snackRecipes: Recipe[] = [
 	recipe(
 		'cottage_cheese_apple_bake',
 		'Творожная запеканка с яблоком',
+		300,
 		['snack'],
 		'русская',
 		35,
@@ -135,6 +143,7 @@ export const snackRecipes: Recipe[] = [
 	recipe(
 		'oat_cookies_banana',
 		'Овсяное печенье с бананом',
+		220,
 		['snack'],
 		'европейская',
 		20,

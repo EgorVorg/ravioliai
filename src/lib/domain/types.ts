@@ -82,6 +82,7 @@ export interface Recipe {
 	cuisine: string;
 	cookTimeMin: number;
 	servings: number;
+	caloriesPerServing: number;
 	steps: string[];
 	ingredients: RecipeIngredient[];
 }

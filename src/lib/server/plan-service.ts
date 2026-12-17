@@ -38,6 +38,7 @@ export interface PlanSlotView {
 	title: string;
 	cookTimeMin: number;
 	servings: number;
+	caloriesPerServing: number;
 }
 
 function isValidWeekStart(weekStart: string): boolean {
@@ -248,7 +249,8 @@ export function getPlanSlots(weekStart: string, deps: { db?: Db } = {}): PlanSlo
 			recipeId: planSlots.recipeId,
 			title: recipesTable.title,
 			cookTimeMin: recipesTable.cookTimeMin,
-			servings: recipesTable.servings
+			servings: recipesTable.servings,
+			caloriesPerServing: recipesTable.caloriesPerServing
 		})
 		.from(planSlots)
 		.innerJoin(recipesTable, eq(planSlots.recipeId, recipesTable.id))

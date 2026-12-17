@@ -21,6 +21,16 @@ it('accepts an empty catalog', () => {
 	expect(validateCatalog({ ingredients: [], recipes: [] })).toEqual([]);
 });
 
+it('requires positive integer calories per serving', () => {
+	const c = validCatalog();
+	c.recipes[0]!.caloriesPerServing = 0;
+	expect(validateCatalog(c)).not.toEqual([]);
+	c.recipes[0]!.caloriesPerServing = 1.5;
+	expect(validateCatalog(c)).not.toEqual([]);
+	c.recipes[0]!.caloriesPerServing = 300;
+	expect(validateCatalog(c)).toEqual([]);
+});
+
 it('reports dangling ingredient references', () => {
 	const c = validCatalog();
 	c.recipes[0]!.ingredients[0]!.ingredientId = 'nope';
@@ -180,6 +190,7 @@ describe('fixtures', () => {
 			cuisine: 'русская',
 			cookTimeMin: 30,
 			servings: 2,
+			caloriesPerServing: 300,
 			steps: ['Приготовить'],
 			ingredients: []
 		});
@@ -205,6 +216,7 @@ describe('fixtures', () => {
 			cuisine: 'итальянская',
 			cookTimeMin: 10,
 			servings: 4,
+			caloriesPerServing: 300,
 			steps: ['Нарезать', 'Смешать'],
 			ingredients: [{ ingredientId: 'tomato', amount: 100, unit: 'g' }]
 		});

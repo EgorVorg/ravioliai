@@ -1,10 +1,11 @@
-import type { Recipe } from '../../../domain/types';
+﻿import type { Recipe } from '../../../domain/types';
 import { recipe } from './recipe-builder';
 
 export const lunchRecipes: Recipe[] = [
 	recipe(
 		'chicken_soup_noodles',
 		'Куриный суп с лапшой',
+		280,
 		['lunch'],
 		'русская',
 		50,
@@ -30,6 +31,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'borscht',
 		'Борщ с говядиной',
+		320,
 		['lunch'],
 		'русская',
 		80,
@@ -59,6 +61,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'buckwheat_mushroom_onion',
 		'Гречка с грибами и луком',
+		300,
 		['lunch'],
 		'русская',
 		25,
@@ -82,6 +85,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'rice_chicken_vegetables',
 		'Рис с курицей и овощами',
+		450,
 		['lunch'],
 		'азиатская',
 		30,
@@ -106,6 +110,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'pasta_tomato_basil',
 		'Паста с томатами и базиликом',
+		430,
 		['lunch'],
 		'итальянская',
 		25,
@@ -130,6 +135,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'lentil_soup',
 		'Чечевичный суп',
+		300,
 		['lunch'],
 		'ближневосточная',
 		35,
@@ -155,6 +161,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'chicken_cucumber_salad',
 		'Салат с курицей и овощами',
+		260,
 		['lunch'],
 		'европейская',
 		20,
@@ -178,6 +185,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'solyanka',
 		'Солянка сборная',
+		350,
 		['lunch'],
 		'русская',
 		50,
@@ -205,6 +213,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'fish_soup_cod',
 		'Уха из трески',
+		250,
 		['lunch'],
 		'русская',
 		30,
@@ -230,6 +239,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'lazy_cabbage_rolls',
 		'Ленивые голубцы',
+		380,
 		['lunch'],
 		'русская',
 		45,
@@ -256,6 +266,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'chicken_cream_curry_rice',
 		'Курица в сливочном карри с рисом',
+		480,
 		['lunch'],
 		'индийская',
 		30,
@@ -280,6 +291,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'buckwheat_chicken_breast',
 		'Гречка с куриной грудкой',
+		400,
 		['lunch'],
 		'русская',
 		30,
@@ -303,6 +315,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'vegetable_stew',
 		'Овощное рагу',
+		220,
 		['lunch', 'dinner'],
 		'русская',
 		35,
@@ -330,6 +343,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'potato_herring',
 		'Картофель с сельдью',
+		350,
 		['lunch'],
 		'русская',
 		25,
@@ -352,6 +366,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'greek_salad',
 		'Салат греческий',
+		280,
 		['lunch'],
 		'средиземноморская',
 		15,
@@ -375,6 +390,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'mushroom_pilaf',
 		'Рисовый плов с грибами',
+		380,
 		['lunch'],
 		'узбекская',
 		35,
@@ -398,6 +414,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'pea_soup',
 		'Гороховый суп',
+		300,
 		['lunch'],
 		'русская',
 		45,
@@ -422,6 +439,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'couscous_vegetables',
 		'Кускус с овощами',
+		330,
 		['lunch'],
 		'средиземноморская',
 		20,
@@ -446,6 +464,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'fish_cakes_potato',
 		'Рыбные котлеты с картофелем',
+		400,
 		['lunch'],
 		'русская',
 		35,
@@ -470,6 +489,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'pasta_chicken_broccoli',
 		'Паста с курицей и брокколи',
+		470,
 		['lunch'],
 		'итальянская',
 		30,
@@ -495,6 +515,7 @@ export const lunchRecipes: Recipe[] = [
 	recipe(
 		'white_bean_soup',
 		'Суп из белой фасоли',
+		290,
 		['lunch'],
 		'европейская',
 		40,

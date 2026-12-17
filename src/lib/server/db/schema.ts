@@ -46,6 +46,7 @@ export const recipes = sqliteTable('recipes', {
 	cuisine: text('cuisine').notNull(),
 	cookTimeMin: integer('cook_time_min').notNull(),
 	servings: integer('servings').notNull(),
+	caloriesPerServing: integer('calories_per_serving').notNull().default(0),
 	steps: text('steps', { mode: 'json' }).$type<string[]>().notNull()
 });
 

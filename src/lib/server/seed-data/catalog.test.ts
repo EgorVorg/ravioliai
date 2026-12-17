@@ -14,3 +14,10 @@ it('has enough recipes for every meal type', () => {
 	}
 	expect(seedCatalog.recipes.length).toBeGreaterThanOrEqual(60);
 });
+
+it('gives every seed recipe approximate positive calories', () => {
+	for (const recipe of seedCatalog.recipes) {
+		expect(Number.isInteger(recipe.caloriesPerServing), recipe.id).toBe(true);
+		expect(recipe.caloriesPerServing, recipe.id).toBeGreaterThan(0);
+	}
+});

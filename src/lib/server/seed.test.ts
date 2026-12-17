@@ -10,6 +10,7 @@ it('seeds the catalog idempotently', () => {
 
 	seedDatabase(db);
 	expect(db.select().from(recipes).all()).toHaveLength(seedCatalog.recipes.length);
+	expect(db.select().from(recipes).all().every((r) => r.caloriesPerServing > 0)).toBe(true);
 	expect(db.select().from(ingredients).all()).toHaveLength(seedCatalog.ingredients.length);
 
 	seedDatabase(db);

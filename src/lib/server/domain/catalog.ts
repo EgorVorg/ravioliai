@@ -73,6 +73,9 @@ export function validateCatalog(catalog: Catalog): string[] {
 		if (!(recipe.cookTimeMin >= 1)) {
 			issues.push(`${label}: время приготовления должно быть не меньше 1 минуты.`);
 		}
+		if (!Number.isInteger(recipe.caloriesPerServing) || recipe.caloriesPerServing < 1) {
+			issues.push(`${label}: калорийность на порцию должна быть целым числом не меньше 1.`);
+		}
 
 		for (const item of recipe.ingredients) {
 			const ingredient = ingredientsById.get(item.ingredientId);

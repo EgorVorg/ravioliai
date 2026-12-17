@@ -23,6 +23,7 @@ export function makeRecipe(id: string, overrides: Partial<Recipe> = {}): Recipe 
 		cuisine: 'русская',
 		cookTimeMin: 30,
 		servings: 2,
+		caloriesPerServing: 300,
 		steps: ['Приготовить'],
 		ingredients: [],
 		...overrides

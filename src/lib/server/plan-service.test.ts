@@ -36,6 +36,7 @@ it('runs an attempt to ready with slots and a shopping list', () => {
 	const slots = getPlanSlots('2026-12-21', { db });
 	expect(slots).toHaveLength(21);
 	expect(new Set(slots.map((s) => s.recipeId)).size).toBe(21);
+	expect(slots.every((s) => s.caloriesPerServing > 0)).toBe(true);
 	expect(getShoppingList('2026-12-21', { db })!.length).toBeGreaterThan(0);
 });
 

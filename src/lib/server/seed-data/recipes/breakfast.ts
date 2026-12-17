@@ -1,10 +1,11 @@
-import type { Recipe } from '../../../domain/types';
+﻿import type { Recipe } from '../../../domain/types';
 import { recipe } from './recipe-builder';
 
 export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'oats_banana_porridge',
 		'Овсяная каша с бананом',
+		330,
 		['breakfast'],
 		'русская',
 		10,
@@ -26,6 +27,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'buckwheat_butter_porridge',
 		'Гречневая каша с маслом',
+		280,
 		['breakfast'],
 		'русская',
 		20,
@@ -46,6 +48,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'scrambled_eggs',
 		'Яичница-болтунья',
+		260,
 		['breakfast'],
 		'русская',
 		10,
@@ -67,6 +70,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'cheese_tomato_omelet',
 		'Омлет с сыром и помидорами',
+		320,
 		['breakfast'],
 		'русская',
 		15,
@@ -89,6 +93,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'syrniki_sour_cream',
 		'Сырники со сметаной',
+		420,
 		['breakfast'],
 		'русская',
 		25,
@@ -111,6 +116,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'pancakes_milk',
 		'Блины на молоке',
+		380,
 		['breakfast'],
 		'русская',
 		30,
@@ -133,6 +139,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'cottage_cheese_berries',
 		'Творог с ягодами и орехами',
+		250,
 		['breakfast', 'snack'],
 		'русская',
 		5,
@@ -153,6 +160,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'avocado_egg_toast',
 		'Тост с авокадо и яйцом',
+		360,
 		['breakfast'],
 		'европейская',
 		15,
@@ -175,6 +183,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'pumpkin_millet_porridge',
 		'Пшённая каша с тыквой',
+		300,
 		['breakfast'],
 		'русская',
 		35,
@@ -197,6 +206,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'rice_apple_porridge',
 		'Рисовая каша с яблоком',
+		310,
 		['breakfast'],
 		'русская',
 		25,
@@ -219,6 +229,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'vegetable_omelet',
 		'Омлет с овощами',
+		240,
 		['breakfast'],
 		'русская',
 		15,
@@ -241,6 +252,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'baked_oatmeal_blueberry',
 		'Овсяная запеканка с черникой',
+		320,
 		['breakfast'],
 		'европейская',
 		30,
@@ -263,6 +275,7 @@ export const breakfastRecipes: Recipe[] = [
 	recipe(
 		'potato_frittata',
 		'Фриттата с картофелем и сыром',
+		350,
 		['breakfast'],
 		'итальянская',
 		25,
