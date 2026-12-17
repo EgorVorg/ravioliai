@@ -108,3 +108,36 @@ export interface ShoppingItem {
 	amount: number;
 	unit: Unit;
 }
+
+export interface PlanStatusView {
+	status: PlanStatus;
+	active: boolean;
+	generating: boolean;
+	lastError: string | null;
+}
+
+export interface PlanSlotView {
+	dayIndex: number;
+	meal: Meal;
+	recipeId: string;
+	title: string;
+	cookTimeMin: number;
+	servings: number;
+	caloriesPerServing: number;
+	cuisine: string;
+}
+
+export interface PlanSummary {
+	averageCaloriesPerDay: number;
+	dishCount: number;
+	averageCookTimeMin: number;
+	cuisineCount: number;
+}
+
+export interface ReplacementCandidate {
+	id: string;
+	title: string;
+	cookTimeMin: number;
+	cuisine: string;
+	caloriesPerServing: number;
+}

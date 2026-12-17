@@ -1,18 +1,10 @@
 import { and, eq } from 'drizzle-orm';
-import type { Meal } from '../domain/types';
+import type { Meal, ReplacementCandidate } from '../domain/types';
 import type { Db } from './db/index';
 import { getDb } from './db/index';
 import { planSlots, plans } from './db/schema';
 import { loadCatalog } from './catalog';
 import { recipeIsAllowed, recipePreferenceScore } from './domain/planner';
-
-export interface ReplacementCandidate {
-	id: string;
-	title: string;
-	cookTimeMin: number;
-	cuisine: string;
-	caloriesPerServing: number;
-}
 
 export type ReplacementCandidatesResult =
 	| { ok: true; candidates: ReplacementCandidate[] }

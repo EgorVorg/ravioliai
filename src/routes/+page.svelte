@@ -1,17 +1,24 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import * as Alert from '$lib/components/ui/alert';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button, buttonVariants } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
+	import { buttonVariants } from '$lib/components/ui/button';
 	import * as Tabs from '$lib/components/ui/tabs';
+	import DayRow from '$lib/components/week/DayRow.svelte';
+	import ReplaceDishDialog from '$lib/components/week/ReplaceDishDialog.svelte';
+	import WeekSidebar from '$lib/components/week/WeekSidebar.svelte';
 	import ShoppingList from '$lib/components/ShoppingList.svelte';
 	import { addDays } from '$lib/domain/dates';
-	import { MEAL_LABELS } from '$lib/domain/labels';
+	import { cn } from '$lib/utils';
+	import type { Meal, PlanSlotView } from '$lib/domain/types';
 
 	let { data, form } = $props();
 
 	let tab = $state('menu');
+	let replaceTarget = $state<{ dayIndex: number; meal: Meal; date: string } | null>(null);
+
+	const active = $derived(data.plan?.active === true);
+	const generating = $derived(data.plan?.generating === true);
 
 	const days = $derived(
 		data.weekDates.map((date, index) => ({
@@ -21,19 +28,15 @@
 		}))
 	);
 
-	function formatDay(date: string): string {
-		return new Intl.DateTimeFormat('ru-RU', {
-			weekday: 'long',
-			day: 'numeric',
-			month: 'long'
-		}).format(new Date(`${date}T12:00:00`));
-	}
-
 	function formatRange(weekStart: string): string {
 		const formatter = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
 		return `${formatter.format(new Date(`${weekStart}T12:00:00`))} — ${formatter.format(
 			new Date(`${addDays(weekStart, 6)}T12:00:00`)
 		)}`;
+	}
+
+	function openReplace(slot: PlanSlotView, date: string) {
+		replaceTarget = { dayIndex: slot.dayIndex, meal: slot.meal, date };
 	}
 
 	$effect(() => {
@@ -62,112 +65,120 @@
 	});
 </script>
 
-<div class="space-y-6">
-	<div class="flex flex-wrap items-start justify-between gap-4">
-		<div class="space-y-1">
-			<h1 class="text-2xl font-semibold">Меню на неделю</h1>
-			<p class="text-sm text-muted-foreground">{formatRange(data.weekStart)}</p>
-		</div>
-		<div class="flex flex-wrap items-center gap-2">
-			<a
-				href={`/?week=${addDays(data.weekStart, -7)}`}
-				class={buttonVariants({ variant: 'outline', size: 'sm' })}
-			>
-				← Предыдущая
-			</a>
-			<a
-				href={`/?week=${addDays(data.weekStart, 7)}`}
-				class={buttonVariants({ variant: 'outline', size: 'sm' })}
-			>
-				Следующая →
-			</a>
-			<form method="POST" action="?/generate">
-				<input type="hidden" name="weekStart" value={data.weekStart} />
-				<Button type="submit" disabled={data.plan?.generating === true}>
-					{data.plan?.generating
-						? 'Собираем…'
-						: data.plan?.active
-							? 'Пересобрать'
-							: 'Собрать меню'}
-				</Button>
-			</form>
-		</div>
-	</div>
+<div class="flex flex-col gap-8 lg:flex-row lg:items-start">
+	<WeekSidebar weekStart={data.weekStart} plan={data.plan} summary={data.summary} />
 
-	{#if form && 'message' in form}
-		<Alert.Root variant="destructive">
-			<Alert.Title>Не получилось</Alert.Title>
-			<Alert.Description>{form.message}</Alert.Description>
-		</Alert.Root>
-	{/if}
+	<div class="min-w-0 flex-1">
+		<Tabs.Root bind:value={tab} class="gap-4">
+			<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+				<Tabs.List>
+					<Tabs.Trigger value="menu" class="text-sm">Меню</Tabs.Trigger>
+					<Tabs.Trigger value="shopping" class="text-sm">Покупки</Tabs.Trigger>
+				</Tabs.List>
+				<div class="flex items-center gap-2">
+					<a
+						href={`/?week=${addDays(data.weekStart, -7)}`}
+						class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'text-base')}
+						aria-label="Предыдущая неделя"
+					>
+						←
+					</a>
+					<span class="text-sm font-medium whitespace-nowrap">
+						{formatRange(data.weekStart)}
+					</span>
+					<a
+						href={`/?week=${addDays(data.weekStart, 7)}`}
+						class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'text-base')}
+						aria-label="Следующая неделя"
+					>
+						→
+					</a>
+				</div>
+			</div>
 
-	{#if data.plan?.generating}
-		<Alert.Root>
-			<Alert.Title>Собираем меню…</Alert.Title>
-			<Alert.Description>
-				Подбор блюд занимает несколько секунд. Если ранее меню уже было собрано, оно остаётся
-				ниже до готовности нового.
-			</Alert.Description>
-		</Alert.Root>
-	{/if}
+			{#if form && 'message' in form}
+				<Alert.Root variant="destructive">
+					<Alert.Title>Не получилось</Alert.Title>
+					<Alert.Description>{form.message}</Alert.Description>
+				</Alert.Root>
+			{/if}
 
-	{#if data.plan?.lastError}
-		<Alert.Root variant="destructive">
-			<Alert.Title>Последняя попытка не удалась</Alert.Title>
-			<Alert.Description>{data.plan.lastError}</Alert.Description>
-		</Alert.Root>
-	{/if}
+			{#if generating}
+				<Alert.Root>
+					<Alert.Title>Собираем меню…</Alert.Title>
+					<Alert.Description>
+						Подбор блюд занимает несколько секунд. Если ранее меню уже было собрано, оно
+						остаётся ниже до готовности нового.
+					</Alert.Description>
+				</Alert.Root>
+			{/if}
 
-	{#if !data.plan?.active}
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>Меню ещё не собрано</Card.Title>
-				<Card.Description>
-					Проверьте <a href="/profile" class="underline">профиль</a> и нажмите «Собрать меню».
-					Первый запуск требует загруженной базы рецептов.
-				</Card.Description>
-			</Card.Header>
-		</Card.Root>
-	{/if}
+			{#if data.plan?.lastError}
+				<Alert.Root variant="destructive">
+					<Alert.Title>Последняя попытка не удалась</Alert.Title>
+					<Alert.Description>{data.plan.lastError}</Alert.Description>
+				</Alert.Root>
+			{/if}
 
-	<Tabs.Root bind:value={tab}>
-		<Tabs.List>
-			<Tabs.Trigger value="menu">Меню</Tabs.Trigger>
-			<Tabs.Trigger value="shopping">Покупки</Tabs.Trigger>
-		</Tabs.List>
-		<Tabs.Content value="menu">
-	<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-		{#each days as day (day.date)}
-			<Card.Root class="h-full">
-				<Card.Header>
-					<Card.Title class="text-base capitalize">{formatDay(day.date)}</Card.Title>
-				</Card.Header>
-				<Card.Content class="space-y-3">
-					{#if day.slots.length === 0}
-						<p class="text-sm text-muted-foreground">Меню ещё не собрано.</p>
+			<Tabs.Content value="menu" class="space-y-4">
+				{#if active}
+					{#if data.slots.length > 0}
+						<div class="rounded-xl border bg-card/40 px-4 sm:px-5">
+							{#each days as day (day.date)}
+								{#if day.slots.length > 0}
+									<DayRow
+										date={day.date}
+										dayIndex={day.index}
+										slots={day.slots}
+										disabled={generating}
+										onReplace={(slot) => openReplace(slot, day.date)}
+									/>
+								{/if}
+							{/each}
+						</div>
 					{:else}
-						{#each day.slots as slot (slot.meal)}
-							<div class="space-y-1 border-b border-dashed pb-2 last:border-0 last:pb-0">
-								<Badge variant="outline">{MEAL_LABELS[slot.meal]}</Badge>
-								<div>
-									<a
-										href={`/recipes/${slot.recipeId}`}
-										class="text-sm font-medium hover:underline"
-									>
-										{slot.title}
-									</a>
+						<Card.Root>
+							<Card.Header>
+								<Card.Title>В меню пока нет блюд</Card.Title>
+								<Card.Description>Соберите меню заново.</Card.Description>
+							</Card.Header>
+						</Card.Root>
+					{/if}
+				{:else if generating}
+					<div class="space-y-4" aria-label="Собираем меню">
+						{#each days as day (day.date)}
+							<div class="animate-pulse space-y-3 rounded-xl border p-4">
+								<div class="h-4 w-40 rounded bg-muted"></div>
+								<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+									{#each Array(3) as _}
+										<div class="h-16 rounded-lg bg-muted"></div>
+									{/each}
 								</div>
-								<p class="text-xs text-muted-foreground">{slot.cookTimeMin} мин</p>
 							</div>
 						{/each}
-					{/if}
-				</Card.Content>
-			</Card.Root>
-		{/each}
+					</div>
+				{:else}
+					<Card.Root>
+						<Card.Header>
+							<Card.Title>Меню ещё не собрано</Card.Title>
+							<Card.Description>
+								Проверьте <a href="/profile" class="underline">профиль</a> и нажмите «Собрать
+								меню». Первый запуск требует загруженной базы рецептов.
+							</Card.Description>
+						</Card.Header>
+					</Card.Root>
+				{/if}
+			</Tabs.Content>
+
+			<Tabs.Content value="shopping">
+				<ShoppingList items={data.shopping ?? []} weekStart={data.weekStart} />
+			</Tabs.Content>
+		</Tabs.Root>
 	</div>
-		</Tabs.Content>
-		<Tabs.Content value="shopping">
-			<ShoppingList items={data.shopping ?? []} weekStart={data.weekStart} />
-		</Tabs.Content>
-	</Tabs.Root>
 </div>
+
+<ReplaceDishDialog
+	target={replaceTarget}
+	weekStart={data.weekStart}
+	onClose={() => (replaceTarget = null)}
+/>

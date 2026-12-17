@@ -1,8 +1,8 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type {
-	Meal,
-	PlanStatus,
+	PlanSlotView,
+	PlanStatusView,
 	ProfileSnapshot,
 	ShoppingItem
 } from '../domain/types';
@@ -10,7 +10,8 @@ import { MEALS } from '../domain/types';
 import { isDateOnly, mondayOf } from '../domain/dates';
 import { generatePlan } from './domain/planner';
 import { computeShoppingList } from './domain/shopping';
-import { summarizePlan, type PlanSummary } from './domain/summary';
+import { summarizePlan } from './domain/summary';
+import type { PlanSummary } from '../domain/types';
 import { loadCatalog } from './catalog';
 import type { Db } from './db/index';
 import { getDb } from './db/index';
@@ -23,24 +24,6 @@ export type PlanAttemptOutcome = 'ready' | 'failed' | 'stale';
 export interface PlanServiceDeps {
 	db?: Db;
 	now?: Date;
-}
-
-export interface PlanStatusView {
-	status: PlanStatus;
-	active: boolean;
-	generating: boolean;
-	lastError: string | null;
-}
-
-export interface PlanSlotView {
-	dayIndex: number;
-	meal: Meal;
-	recipeId: string;
-	title: string;
-	cookTimeMin: number;
-	servings: number;
-	caloriesPerServing: number;
-	cuisine: string;
 }
 
 function isValidWeekStart(weekStart: string): boolean {

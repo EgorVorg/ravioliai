@@ -1,14 +1,9 @@
+import type { PlanSummary } from '../../domain/types';
+
 export interface SummarySlot {
 	caloriesPerServing: number;
 	cookTimeMin: number;
 	cuisine: string;
-}
-
-export interface PlanSummary {
-	averageCaloriesPerDay: number;
-	dishCount: number;
-	averageCookTimeMin: number;
-	cuisineCount: number;
 }
 
 export function summarizePlan(slots: SummarySlot[], servings: number): PlanSummary {
