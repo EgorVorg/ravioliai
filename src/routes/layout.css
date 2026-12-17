@@ -6,6 +6,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+	color-scheme: dark;
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.145 0.008 326);
 	--card: oklch(1 0 0);
@@ -125,5 +126,16 @@
 	}
 	html {
 		@apply font-sans;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
 	}
 }

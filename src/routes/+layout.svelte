@@ -3,6 +3,7 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import { page } from '$app/state';
 	import { buttonVariants } from '$lib/components/ui/button';
+	import { cn } from '$lib/utils';
 
 	let { children } = $props();
 
@@ -25,16 +26,19 @@
 
 <div class="min-h-screen bg-background text-foreground">
 	<header class="border-b">
-		<div class="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
-			<a href="/" class="text-base font-semibold">RavioliAI</a>
+		<div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+			<a href="/" class="text-lg font-semibold">RavioliAI</a>
 			<nav class="flex items-center gap-1">
 				{#each links as link (link.href)}
 					<a
 						href={link.href}
-						class={buttonVariants({
-							variant: isActive(link.href, page.url.pathname) ? 'default' : 'ghost',
-							size: 'sm'
-						})}
+						class={cn(
+							buttonVariants({
+								variant: isActive(link.href, page.url.pathname) ? 'default' : 'ghost',
+								size: 'default'
+							}),
+							'text-sm'
+						)}
 					>
 						{link.label}
 					</a>
@@ -42,7 +46,7 @@
 			</nav>
 		</div>
 	</header>
-	<main class="mx-auto max-w-5xl px-4 py-6">
+	<main class="mx-auto max-w-6xl px-4 py-8">
 		{@render children()}
 	</main>
 </div>
