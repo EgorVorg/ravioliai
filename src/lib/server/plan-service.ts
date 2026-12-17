@@ -10,6 +10,7 @@ import { MEALS } from '../domain/types';
 import { isDateOnly, mondayOf } from '../domain/dates';
 import { generatePlan } from './domain/planner';
 import { computeShoppingList } from './domain/shopping';
+import { summarizePlan, type PlanSummary } from './domain/summary';
 import { loadCatalog } from './catalog';
 import type { Db } from './db/index';
 import { getDb } from './db/index';
@@ -39,6 +40,7 @@ export interface PlanSlotView {
 	cookTimeMin: number;
 	servings: number;
 	caloriesPerServing: number;
+	cuisine: string;
 }
 
 function isValidWeekStart(weekStart: string): boolean {
@@ -250,7 +252,8 @@ export function getPlanSlots(weekStart: string, deps: { db?: Db } = {}): PlanSlo
 			title: recipesTable.title,
 			cookTimeMin: recipesTable.cookTimeMin,
 			servings: recipesTable.servings,
-			caloriesPerServing: recipesTable.caloriesPerServing
+			caloriesPerServing: recipesTable.caloriesPerServing,
+			cuisine: recipesTable.cuisine
 		})
 		.from(planSlots)
 		.innerJoin(recipesTable, eq(planSlots.recipeId, recipesTable.id))
@@ -259,6 +262,16 @@ export function getPlanSlots(weekStart: string, deps: { db?: Db } = {}): PlanSlo
 	return rows.sort(
 		(a, b) => a.dayIndex - b.dayIndex || MEALS.indexOf(a.meal) - MEALS.indexOf(b.meal)
 	);
+}
+
+export function getPlanSummary(
+	weekStart: string,
+	deps: { db?: Db } = {}
+): PlanSummary | null {
+	const db = deps.db ?? getDb();
+	const plan = db.select().from(plans).where(eq(plans.weekStart, weekStart)).get();
+	if (!plan || plan.readyAt === null || !plan.profileSnapshot) return null;
+	return summarizePlan(getPlanSlots(weekStart, deps), plan.profileSnapshot.servings);
 }
 
 export function getShoppingList(

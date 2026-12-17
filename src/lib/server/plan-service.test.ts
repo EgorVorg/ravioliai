@@ -8,12 +8,14 @@ import { getProfile, saveProfile } from './profile';
 import {
 	getPlanSlots,
 	getPlanStatus,
+	getPlanSummary,
 	getShoppingList,
 	recordPlanAttemptFailure,
 	requestPlanGeneration,
 	runPlanAttempt,
 	startPlanAttempt
 } from './plan-service';
+import { summarizePlan } from './domain/summary';
 
 function seededDb(): Db {
 	const db = createDb(':memory:');
@@ -38,6 +40,30 @@ it('runs an attempt to ready with slots and a shopping list', () => {
 	expect(new Set(slots.map((s) => s.recipeId)).size).toBe(21);
 	expect(slots.every((s) => s.caloriesPerServing > 0)).toBe(true);
 	expect(getShoppingList('2026-12-21', { db })!.length).toBeGreaterThan(0);
+});
+
+it('summarizes the active plan using the snapshot servings', () => {
+	const db = seededDb();
+	const original = getProfile(db);
+	const { attemptId } = startPlanAttempt('2026-12-21', original, { db });
+	runPlanAttempt('2026-12-21', attemptId, seedCatalog, { db });
+	saveProfile({ ...original, servings: 5 }, db);
+	const summary = getPlanSummary('2026-12-21', { db });
+	expect(summary).toEqual(
+		summarizePlan(getPlanSlots('2026-12-21', { db }), original.servings)
+	);
+	expect(summary?.dishCount).toBe(21);
+	expect(getPlanSummary('2026-12-28', { db })).toBeNull();
+});
+
+it('keeps the old summary while a regeneration is pending', () => {
+	const db = seededDb();
+	const profile = getProfile(db);
+	const { attemptId } = startPlanAttempt('2026-12-21', profile, { db });
+	runPlanAttempt('2026-12-21', attemptId, seedCatalog, { db });
+	const before = getPlanSummary('2026-12-21', { db });
+	startPlanAttempt('2026-12-21', profile, { db });
+	expect(getPlanSummary('2026-12-21', { db })).toEqual(before);
 });
 
 it('uses the attempt snapshot even if the profile changed after enqueue', () => {
