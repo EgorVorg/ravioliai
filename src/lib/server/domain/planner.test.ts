@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { generatePlan, recipeIsAllowed } from './planner';
+import { generatePlan, recipeIsAllowed, recipePreferenceScore } from './planner';
 import { makeIngredient, makeRecipe } from './fixtures';
 import { ALLERGENS } from '../../domain/types';
 import type { Catalog, ProfileSnapshot } from '../../domain/types';
@@ -28,6 +28,15 @@ function genericCatalog(count: number): Catalog {
 	);
 	return { ingredients, recipes };
 }
+
+it('scores liked ingredients and cuisines', () => {
+	const recipe = makeRecipe('liked', {
+		cuisine: 'русская',
+		ingredients: [{ ingredientId: 'walnut', amount: 10, unit: 'g' }]
+	});
+	const profile = profileWith({ likedIngredientIds: ['walnut'], likedCuisines: ['русская'] });
+	expect(recipePreferenceScore(recipe, profile)).toBe(3);
+});
 
 it('fills every day and meal with distinct recipes', () => {
 	const result = generatePlan(genericCatalog(30), profileWith(), 1);

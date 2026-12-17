@@ -52,6 +52,16 @@ export function recipeIsAllowed(
 	return true;
 }
 
+export function recipePreferenceScore(recipe: Recipe, profile: ProfileSnapshot): number {
+	const likedIngredients = new Set(profile.likedIngredientIds);
+	let score = 0;
+	for (const line of recipe.ingredients) {
+		if (likedIngredients.has(line.ingredientId)) score += 1;
+	}
+	if (profile.likedCuisines.includes(recipe.cuisine)) score += 2;
+	return score;
+}
+
 interface FlowEdge {
 	to: number;
 	rev: number;
@@ -235,16 +245,9 @@ export function generatePlan(
 	}
 
 	// Soft optimization: preferences + seeded jitter + variety penalties.
-	const likedIngredients = new Set(profile.likedIngredientIds);
-	const likedCuisines = new Set(profile.likedCuisines);
 	const scoreById = new Map<string, number>();
 	for (const recipe of catalog.recipes) {
-		let score = 0;
-		for (const line of recipe.ingredients) {
-			if (likedIngredients.has(line.ingredientId)) score += 1;
-		}
-		if (likedCuisines.has(recipe.cuisine)) score += 2;
-		scoreById.set(recipe.id, score + rng() * 0.5);
+		scoreById.set(recipe.id, recipePreferenceScore(recipe, profile) + rng() * 0.5);
 	}
 
 	const cuisineById = new Map(catalog.recipes.map((r) => [r.id, r.cuisine]));
