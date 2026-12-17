@@ -31,6 +31,9 @@
 				—
 			{/if}
 		</p>
+		{#if summary}
+			<p class="mt-1 text-xs text-muted-foreground">Расчёт примерный</p>
+		{/if}
 		<dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-3 text-muted-foreground">
 			<div>
 				<dt class="text-xs">Блюда</dt>

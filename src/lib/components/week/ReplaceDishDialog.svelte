@@ -7,6 +7,7 @@
 	import RecipeImage from '$lib/components/RecipeImage.svelte';
 	import { MEAL_LABELS } from '$lib/domain/labels';
 	import type { Meal, ReplacementCandidate } from '$lib/domain/types';
+	import { replacementActionError, replacementPlaceholder } from './replace-dialog-state';
 
 	interface ReplaceTarget {
 		dayIndex: number;
@@ -75,6 +76,10 @@
 		)
 	);
 
+	const placeholder = $derived(
+		replacementPlaceholder({ loading, candidatesCount: candidates.length, error })
+	);
+
 	const dayLabel = $derived(
 		target
 			? new Intl.DateTimeFormat('ru-RU', {
@@ -87,15 +92,16 @@
 
 	const handleReplace: SubmitFunction = () => {
 		submitting = true;
+		error = null;
 		return async ({ result, update }) => {
 			submitting = false;
 			if (result.type === 'success') {
 				await update({ reset: false });
 				onClose();
-			} else if (result.type === 'failure') {
-				const data = result.data as { replaceError?: string } | undefined;
-				error = data?.replaceError ?? 'Не удалось заменить блюдо.';
+				return;
 			}
+			if (result.type === 'failure') await update({ reset: false });
+			error = replacementActionError(result) ?? 'Не удалось заменить блюдо.';
 		};
 	};
 </script>
@@ -138,18 +144,18 @@
 					</p>
 				{/if}
 
-				{#if loading}
+				{#if placeholder === 'loading'}
 					<div class="space-y-2" aria-live="polite">
 						{#each Array(4) as _}
 							<div class="h-14 animate-pulse rounded-lg bg-muted"></div>
 						{/each}
 						<p class="sr-only">Загружаем блюда…</p>
 					</div>
-				{:else if candidates.length === 0}
+				{:else if placeholder === 'empty'}
 					<p class="text-sm text-muted-foreground">
 						Подходящих блюд нет. Добавьте рецепты или измените предпочтения.
 					</p>
-				{:else}
+				{:else if placeholder === 'list'}
 					<form method="POST" action="?/replace" use:enhance={handleReplace}>
 						<input type="hidden" name="weekStart" value={weekStart} />
 						<input type="hidden" name="dayIndex" value={target.dayIndex} />
