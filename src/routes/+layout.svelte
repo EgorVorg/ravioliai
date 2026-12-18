@@ -10,6 +10,7 @@
 	const links = [
 		{ href: '/', label: 'План' },
 		{ href: '/recipes', label: 'Рецепты' },
+		{ href: '/stores', label: 'Магазины' },
 		{ href: '/profile', label: 'Профиль' }
 	];
 
