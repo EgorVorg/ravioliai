@@ -1,14 +1,34 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { Badge } from '$lib/components/ui/badge';
 	import * as Card from '$lib/components/ui/card';
 	import RecipeImage from '$lib/components/RecipeImage.svelte';
 	import { MEAL_LABELS } from '$lib/domain/labels';
 
 	let { data } = $props();
+	let cameFromRecipes = $state(false);
+
+	afterNavigate(({ from }) => {
+		cameFromRecipes = from?.url.pathname.replace(/\/+$/, '') === '/recipes';
+	});
+
+	function backToRecipes(event: MouseEvent) {
+		if (!cameFromRecipes) return;
+		if (event.defaultPrevented || event.button !== 0) return;
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		history.back();
+	}
 </script>
 
 <div class="space-y-6">
-	<a href="/recipes" class="text-sm text-muted-foreground hover:underline">← Все рецепты</a>
+	<a
+		href="/recipes"
+		class="text-sm text-muted-foreground hover:underline"
+		onclick={backToRecipes}
+	>
+		← Все рецепты
+	</a>
 
 	<div class="grid gap-6 md:grid-cols-[minmax(0,360px)_1fr] md:items-start">
 		<RecipeImage recipeId={data.recipe.id} alt={data.recipe.title} class="rounded-none border" />

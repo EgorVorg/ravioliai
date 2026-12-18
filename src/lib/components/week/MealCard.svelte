@@ -23,13 +23,13 @@
 </script>
 
 <article
-	class="group relative flex min-h-32 min-w-0 flex-col justify-end overflow-hidden rounded-none border bg-card transition duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
+	class="group relative flex min-h-32 min-w-0 flex-col justify-end overflow-hidden rounded-none border bg-card transition duration-200 hover:border-foreground/20 hover:shadow-lg"
 >
 	<RecipeImage
 		recipeId={slot.recipeId}
 		emoji={MEAL_EMOJI[slot.meal]}
 		fill
-		class="pointer-events-none transition-transform duration-200 group-hover:scale-[1.03]"
+		class="pointer-events-none"
 	/>
 
 	<div class="relative z-10 mt-auto w-full">
@@ -37,13 +37,13 @@
 			class="pointer-events-none absolute inset-x-0 -top-5 h-5 bg-gradient-to-t from-background to-transparent"
 			aria-hidden="true"
 		></div>
-		<div class="bg-background px-3 pt-1.5 pb-2.5 text-foreground">
+		<div class="bg-background px-2.5 pt-1 pb-2 text-foreground">
 			<p class="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
 				<span class="tracking-[0.08em] uppercase">{MEAL_LABELS[slot.meal]}</span>
 				<span aria-hidden="true">·</span>
 				<span>{slot.cookTimeMin} мин</span>
 			</p>
-			<span class="block text-base leading-snug font-semibold break-words group-hover:underline">
+			<span class="block text-[15px] leading-tight font-semibold break-words group-hover:underline">
 				{slot.title}
 			</span>
 		</div>
