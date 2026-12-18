@@ -15,7 +15,8 @@ function ingredient(
 	name: string,
 	category: Ingredient['category'],
 	allergens: Ingredient['allergens'] = [],
-	substitutes: string[] = []
+	substitutes: string[] = [],
+	pantry = false
 ): Ingredient {
 	return {
 		id,
@@ -25,7 +26,7 @@ function ingredient(
 		allergens,
 		synonyms: [],
 		substitutes,
-		pantry: false
+		pantry
 	};
 }
 
@@ -33,6 +34,8 @@ const noAllergens: Pick<ProfileSnapshot, 'allergens' | 'dislikedIngredientIds'> 
 	allergens: [],
 	dislikedIngredientIds: []
 };
+
+const ids = (list: Ingredient[]) => list.map((item) => item.id);
 
 it('normalizes product names for matching', () => {
 	expect(normalizeStoreProductName('Молоко 3,2% 1 л')).toBe('молоко');
@@ -92,7 +95,6 @@ it('suggests allowed substitutes and falls back to the same category', () => {
 		ingredient('peanut', 'Арахис', 'nuts', ['peanuts']),
 		ingredient('sauce', 'Соус', 'other', [], ['peanut', 'tomato'])
 	];
-	const ids = (list: Ingredient[]) => list.map((item) => item.id);
 
 	expect(ids(suggestedSubstitutes('carrot', ingredients, noAllergens))).toEqual(['potato']);
 	expect(
@@ -115,4 +117,48 @@ it('suggests allowed substitutes and falls back to the same category', () => {
 	const fallbackAfterFiltering = ids(suggestedSubstitutes('carrot', ingredients, disliked));
 	expect(fallbackAfterFiltering).not.toContain('potato');
 	expect(fallbackAfterFiltering).toContain('tomato');
+});
+
+it('caps category fallback and excludes pantry items', () => {
+	const ingredients = [
+		ingredient('basil', 'Базилик', 'spices'),
+		ingredient('salt', 'Соль', 'spices', [], [], true),
+		ingredient('cumin', 'Зира', 'spices'),
+		ingredient('pepper', 'Перец', 'spices'),
+		ingredient('oregano', 'Орегано', 'spices'),
+		ingredient('thyme', 'Тимьян', 'spices')
+	];
+	const result = ids(suggestedSubstitutes('basil', ingredients, noAllergens));
+	expect(result).toHaveLength(3);
+	expect(result).not.toContain('salt');
+	expect(result).not.toContain('basil');
+});
+
+it('limits substitutes to the store-available candidates', () => {
+	const ingredients = [
+		ingredient('carrot', 'Морковь', 'vegetables', [], ['potato']),
+		ingredient('potato', 'Картофель', 'vegetables'),
+		ingredient('tomato', 'Помидор', 'vegetables'),
+		ingredient('onion', 'Лук', 'vegetables'),
+		ingredient('salt', 'Соль', 'vegetables', [], [], true)
+	];
+	const explicit = ids(
+		suggestedSubstitutes(
+			'carrot',
+			ingredients,
+			noAllergens,
+			(candidate) => candidate.id === 'potato' || candidate.id === 'tomato'
+		)
+	);
+	expect(explicit).toEqual(['potato']);
+
+	const fallback = ids(
+		suggestedSubstitutes(
+			'carrot',
+			ingredients,
+			noAllergens,
+			(candidate) => candidate.id === 'tomato' || candidate.id === 'salt'
+		)
+	);
+	expect(fallback).toEqual(['tomato']);
 });

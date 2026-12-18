@@ -61,6 +61,14 @@
 		}
 	}
 
+	function substitutesFor(ingredientId: string): Ingredient[] {
+		const store = selectedStore;
+		if (!store) return [];
+		return suggestedSubstitutes(ingredientId, ingredients, profile, (candidate) =>
+			storeHasIngredient(store, candidate.id)
+		);
+	}
+
 	$effect(() => {
 		const key = storageKey;
 		try {
@@ -144,8 +152,8 @@
 				></div>
 			</div>
 			<div class="mt-4 space-y-1">
-				<label for="shopping-store" class="text-sm font-medium">Магазин</label>
 				{#if stores.length > 0}
+					<label for="shopping-store" class="text-sm font-medium">Магазин</label>
 					<select
 						id="shopping-store"
 						class="h-9 w-full rounded-none border border-input bg-background px-2 text-sm"
@@ -199,11 +207,7 @@
 							</div>
 							{#if selectedStore && !storeHasIngredient(selectedStore, item.ingredientId)}
 								<p class="mt-1 text-xs text-destructive">Нет в выбранном магазине</p>
-								{@const substitutes = suggestedSubstitutes(
-									item.ingredientId,
-									ingredients,
-									profile
-								)}
+								{@const substitutes = substitutesFor(item.ingredientId)}
 								{#if substitutes.length > 0}
 									<p class="mt-0.5 text-xs text-muted-foreground">
 										Возможная замена: {substitutes.map((substitute) => substitute.name).join(', ')}

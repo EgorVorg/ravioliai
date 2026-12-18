@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-weekly-meal-plan-design.md`, раздел 11 «Магазины — этап 2» (строки 181–190).
 
+> **Post-review amendment (after `ff942a4`):** final review found the same-category substitute fallback too broad and not store-aware. The helper now excludes `pantry` items, caps suggestions at three, and accepts an optional `isAvailable` predicate; `ShoppingList` passes `storeHasIngredient(selectedStore, candidate.id)`. This supersedes the relevant parts of Task 1 and Task 5 below. Added tests: `caps category fallback and excludes pantry items`, `limits substitutes to the store-available candidates`, plus direct cascade and service error-path assertions.
+
 ## Scope of this minimum
 
 - Магазин и его ассортимент заводятся вручную: название магазина плюс список товаров, по одному названию в строке.
@@ -35,7 +37,7 @@
 1. Товар с фасовкой/процентами/переставленными словами («Молоко 3,2% 1 л», «Филе куриное») автоматически сопоставляется с нужным ингредиентом, а несопоставленный товар не делает ингредиент доступным — тесты в Task 1 и Task 2.
 2. Ручная привязка и отвязка товара меняют доступность именно этого ингредиента и сохраняются после сохранения; несуществующий ингредиент отклоняется — тесты в Task 2.
 3. Пустые строки и повторное добавление того же товара не создают дублей; удаление магазина удаляет его товары — тесты в Task 2.
-4. Подсказки замен никогда не содержат аллерген или нелюбимый ингредиент; при отсутствии разрешённых явных замен используется та же категория — тесты в Task 1.
+4. Подсказки замен никогда не содержат аллерген, нелюбимый ингредиент или pantry-запас; при отсутствии разрешённых явных замен используется та же категория, показываются только товары, доступные в выбранном магазине, и не больше трёх — тесты в Task 1.
 5. Некорректный или удалённый id выбранного магазина превращается в «магазин не выбран», а пустой список магазинов не ломает список покупок — тест `resolveStoreSelection` в Task 1 и ручной smoke в Task 4.
 
 ---
@@ -56,7 +58,7 @@
   - `matchIngredientId(productName: string, ingredients: readonly Ingredient[]): string | null`
   - `resolveStoreSelection(stores: readonly Store[], rawId: string | null): string`
   - `storeHasIngredient(store: Store, ingredientId: string): boolean`
-  - `suggestedSubstitutes(ingredientId: string, ingredients: readonly Ingredient[], profile: Pick<ProfileSnapshot, 'allergens' | 'dislikedIngredientIds'>): Ingredient[]`
+  - `suggestedSubstitutes(ingredientId: string, ingredients: readonly Ingredient[], profile: Pick<ProfileSnapshot, 'allergens' | 'dislikedIngredientIds'>, isAvailable?: (candidate: Ingredient) => boolean): Ingredient[]`
 
 - [ ] **Step 1: Write failing tests**
 
@@ -197,7 +199,7 @@ Add `StoreProduct` and `Store` to `src/lib/domain/types.ts`. Implement `src/lib/
 - `matchIngredientId`: compare the normalized product name with normalized ingredient names and `ingredient.synonyms`; return the first match or `null`.
 - `resolveStoreSelection`: return `rawId` if it is one of `stores[].id`, otherwise `''`.
 - `storeHasIngredient`: true when any product has `ingredientId`.
-- `suggestedSubstitutes`: resolve explicit `ingredient.substitutes`, keep only ingredients allowed by the profile (no matching allergen, not disliked) and not the original; if that list is empty, fall back to allowed ingredients of the same category (excluding the original), sorted by name.
+- `suggestedSubstitutes`: resolve explicit `ingredient.substitutes`, keep only ingredients allowed by the profile (no matching allergen, not disliked, not pantry) and by the optional `isAvailable` predicate; if that list is empty, fall back to at most three allowed ingredients of the same category (excluding the original, pantry items and unavailable candidates), sorted by name. Never return more than three substitutes.
 
 - [ ] **Step 4: Run the test and confirm it passes**
 
@@ -514,7 +516,7 @@ git commit -m "feat: show store availability in shopping list"
 
 - [ ] **Step 1: Show substitutes for missing items**
 
-When a store is selected and an item is missing, compute `suggestedSubstitutes(item.ingredientId, ingredients, profile)`. If non-empty, render a muted line «Возможная замена: …» with ingredient names joined by commas. Do not show the line when the item is available or no store is selected. The plan and recipes are not changed.
+When a store is selected and an item is missing, compute substitutes with `suggestedSubstitutes(item.ingredientId, ingredients, profile, (candidate) => storeHasIngredient(selectedStore, candidate.id))`. If non-empty, render a muted line «Возможная замена: …» with ingredient names joined by commas. Show at most three names; `pantry` items are excluded. Do not show the line when the item is available, no store is selected, or no store-available substitute exists. The plan and recipes are not changed.
 
 - [ ] **Step 2: Verify**
 

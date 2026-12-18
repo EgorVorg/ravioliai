@@ -1,6 +1,7 @@
 import type { Ingredient, ProfileSnapshot, Store } from './types';
 
 const UNIT_TOKENS = new Set(['г', 'гр', 'кг', 'мл', 'л', 'шт', 'уп', 'упак', 'пач', 'бут']);
+const MAX_SUBSTITUTES = 3;
 
 export function normalizeStoreProductName(raw: string): string {
 	const tokens = raw
@@ -47,7 +48,8 @@ export function storeHasIngredient(store: Store, ingredientId: string): boolean 
 export function suggestedSubstitutes(
 	ingredientId: string,
 	ingredients: readonly Ingredient[],
-	profile: Pick<ProfileSnapshot, 'allergens' | 'dislikedIngredientIds'>
+	profile: Pick<ProfileSnapshot, 'allergens' | 'dislikedIngredientIds'>,
+	isAvailable: (candidate: Ingredient) => boolean = () => true
 ): Ingredient[] {
 	const ingredientById = new Map(ingredients.map((ingredient) => [ingredient.id, ingredient]));
 	const source = ingredientById.get(ingredientId);
@@ -55,8 +57,10 @@ export function suggestedSubstitutes(
 
 	const allowed = (candidate: Ingredient) =>
 		candidate.id !== ingredientId &&
+		!candidate.pantry &&
 		!candidate.allergens.some((allergen) => profile.allergens.includes(allergen)) &&
-		!profile.dislikedIngredientIds.includes(candidate.id);
+		!profile.dislikedIngredientIds.includes(candidate.id) &&
+		isAvailable(candidate);
 
 	const seen = new Set<string>();
 	const explicit: Ingredient[] = [];
@@ -66,11 +70,12 @@ export function suggestedSubstitutes(
 		const candidate = ingredientById.get(substituteId);
 		if (candidate && allowed(candidate)) explicit.push(candidate);
 	}
-	if (explicit.length > 0) return explicit;
+	if (explicit.length > 0) return explicit.slice(0, MAX_SUBSTITUTES);
 
 	return ingredients
 		.filter(
 			(candidate) => candidate.category === source.category && allowed(candidate)
 		)
-		.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+		.sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+		.slice(0, MAX_SUBSTITUTES);
 }

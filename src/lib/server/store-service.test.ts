@@ -1,10 +1,12 @@
 import { expect, it } from 'vitest';
 import { createDb, migrateDb, type Db } from './db/index';
+import { storeProducts } from './db/schema';
 import { seedDatabase } from './seed';
 import {
 	addStoreProducts,
 	createStore,
 	deleteStore,
+	getStore,
 	listStores,
 	saveStoreProductLinks
 } from './store-service';
@@ -81,5 +83,34 @@ it('deletes a store with its products', () => {
 	const created = createStore('Магазин', ['Молоко'], { db });
 	if (!created.ok) throw new Error(created.error);
 	expect(deleteStore(created.store.id, { db }).ok).toBe(true);
+	expect(getStore(created.store.id, { db })).toBeNull();
 	expect(listStores({ db })).toEqual([]);
+	expect(db.select().from(storeProducts).all()).toEqual([]);
+});
+
+it('rejects missing stores, duplicate-only additions, and unknown products', () => {
+	const db = seededDb();
+	expect(addStoreProducts('missing', ['Молоко'], { db })).toEqual({
+		ok: false,
+		error: 'Магазин не найден.'
+	});
+	expect(saveStoreProductLinks('missing', {}, { db })).toEqual({
+		ok: false,
+		error: 'Магазин не найден.'
+	});
+	expect(deleteStore('missing', { db })).toEqual({
+		ok: false,
+		error: 'Магазин не найден.'
+	});
+
+	const created = createStore('Магазин', ['Молоко'], { db });
+	if (!created.ok) throw new Error(created.error);
+	expect(addStoreProducts(created.store.id, ['Молоко 2,5%'], { db })).toEqual({
+		ok: false,
+		error: 'Новых товаров нет.'
+	});
+	expect(saveStoreProductLinks(created.store.id, { 'missing-product': 'milk' }, { db })).toEqual({
+		ok: false,
+		error: 'Товар не найден.'
+	});
 });
