@@ -29,32 +29,35 @@
 		recipeId={slot.recipeId}
 		emoji={MEAL_EMOJI[slot.meal]}
 		fill
-		class="pointer-events-none transition-transform duration-300 group-hover:scale-[1.03]"
+		class="pointer-events-none transition-transform duration-200 group-hover:scale-[1.03]"
 	/>
 
 	<div class="relative z-10 mt-auto w-full">
 		<div
-			class="pointer-events-none absolute inset-x-0 -top-5 h-5 bg-gradient-to-t from-background/90 to-transparent"
+			class="pointer-events-none absolute inset-x-0 -top-5 h-5 bg-gradient-to-t from-background to-transparent"
 			aria-hidden="true"
 		></div>
-		<div class="bg-background/90 px-3 pt-1.5 pb-2.5 text-foreground backdrop-blur-sm">
+		<div class="bg-background px-3 pt-1.5 pb-2.5 text-foreground">
 			<p class="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
 				<span class="tracking-[0.08em] uppercase">{MEAL_LABELS[slot.meal]}</span>
 				<span aria-hidden="true">·</span>
 				<span>{slot.cookTimeMin} мин</span>
 			</p>
-			<a
-				href={`/recipes/${slot.recipeId}`}
-				class="block text-base leading-snug font-semibold break-words hover:underline"
-			>
+			<span class="block text-base leading-snug font-semibold break-words group-hover:underline">
 				{slot.title}
-			</a>
+			</span>
 		</div>
 	</div>
 
+	<a
+		href={`/recipes/${slot.recipeId}`}
+		aria-label={slot.title}
+		class="absolute inset-0 z-20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
+	></a>
+
 	<button
 		type="button"
-		class="absolute top-2 right-2 inline-flex size-8 shrink-0 items-center justify-center rounded-none border border-white/15 bg-background/80 text-foreground opacity-80 backdrop-blur-sm transition hover:bg-background hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30"
+		class="absolute top-2 right-2 z-30 inline-flex size-8 shrink-0 items-center justify-center rounded-none border border-white/15 bg-background text-foreground opacity-80 transition hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset focus-visible:outline-none disabled:pointer-events-none disabled:opacity-30"
 		aria-label="Заменить блюдо"
 		disabled={disabled}
 		onclick={() => onReplace(slot)}
