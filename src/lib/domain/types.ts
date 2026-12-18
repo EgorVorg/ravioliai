@@ -141,3 +141,17 @@ export interface ReplacementCandidate {
 	cuisine: string;
 	caloriesPerServing: number;
 }
+
+export interface StoreProduct {
+	id: string;
+	storeId: string;
+	name: string;
+	normalizedName: string;
+	ingredientId: string | null;
+}
+
+export interface Store {
+	id: string;
+	name: string;
+	products: StoreProduct[];
+}
