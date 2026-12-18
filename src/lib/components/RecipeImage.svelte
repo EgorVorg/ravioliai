@@ -5,15 +5,23 @@
 		recipeId,
 		alt = '',
 		emoji = '🍽️',
+		fill = false,
 		class: className = ''
-	}: { recipeId: string; alt?: string; emoji?: string; class?: string } = $props();
+	}: {
+		recipeId: string;
+		alt?: string;
+		emoji?: string;
+		fill?: boolean;
+		class?: string;
+	} = $props();
 
 	let failed = $state(false);
 </script>
 
 <div
 	class={cn(
-		'relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-muted to-secondary',
+		'flex items-center justify-center overflow-hidden bg-gradient-to-br from-muted to-secondary',
+		fill ? 'absolute inset-0' : 'relative aspect-[4/3] w-full',
 		className
 	)}
 >
