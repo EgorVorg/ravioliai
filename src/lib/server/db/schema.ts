@@ -95,3 +95,18 @@ export const planSlots = sqliteTable(
 	},
 	(t) => [primaryKey({ columns: [t.planId, t.dayIndex, t.meal] })]
 );
+
+export const stores = sqliteTable('stores', {
+	id: text('id').primaryKey(),
+	name: text('name').notNull()
+});
+
+export const storeProducts = sqliteTable('store_products', {
+	id: text('id').primaryKey(),
+	storeId: text('store_id')
+		.notNull()
+		.references(() => stores.id, { onDelete: 'cascade' }),
+	name: text('name').notNull(),
+	normalizedName: text('normalized_name').notNull(),
+	ingredientId: text('ingredient_id').references(() => ingredients.id, { onDelete: 'set null' })
+});
