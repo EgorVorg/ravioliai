@@ -57,7 +57,7 @@
 				: 'Ничего не найдено.'}
 		</p>
 	{:else}
-		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+		<div class="recipe-grid grid gap-5">
 			{#each filtered as recipe (recipe.id)}
 				<a href={`/recipes/${recipe.id}`} class="group block">
 					<article
@@ -88,3 +88,15 @@
 		</div>
 	{/if}
 </div>
+
+<style>
+	.recipe-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	@media (min-width: 640px) {
+		.recipe-grid {
+			grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		}
+	}
+</style>
