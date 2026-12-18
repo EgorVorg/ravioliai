@@ -171,7 +171,13 @@
 			</Tabs.Content>
 
 			<Tabs.Content value="shopping">
-				<ShoppingList items={data.shopping ?? []} weekStart={data.weekStart} />
+				<ShoppingList
+					items={data.shopping ?? []}
+					weekStart={data.weekStart}
+					stores={data.stores}
+					ingredients={data.ingredients}
+					profile={data.profile}
+				/>
 			</Tabs.Content>
 		</Tabs.Root>
 	</div>

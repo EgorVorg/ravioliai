@@ -2,16 +2,60 @@
 	import { Button } from '$lib/components/ui/button';
 	import { formatAmount } from '$lib/domain/format';
 	import { CATEGORY_LABELS } from '$lib/domain/labels';
-	import type { IngredientCategory, ShoppingItem } from '$lib/domain/types';
+	import { resolveStoreSelection, storeHasIngredient } from '$lib/domain/store-assortment';
+	import type {
+		Ingredient,
+		IngredientCategory,
+		ProfileSnapshot,
+		ShoppingItem,
+		Store
+	} from '$lib/domain/types';
 
-	let { items, weekStart }: { items: ShoppingItem[]; weekStart: string } = $props();
+	let {
+		items,
+		weekStart,
+		stores,
+		ingredients,
+		profile
+	}: {
+		items: ShoppingItem[];
+		weekStart: string;
+		stores: Store[];
+		ingredients: Ingredient[];
+		profile: ProfileSnapshot;
+	} = $props();
 
 	let checked = $state<Record<string, boolean>>({});
 	let copied = $state(false);
+	let selectedStoreId = $state('');
 
 	const storageKey = $derived(`shopping:${weekStart}`);
+	const storeStorageKey = $derived(`shoppingStore:${weekStart}`);
 	const groups = $derived(buildGroups(items));
+	const selectedStore = $derived(stores.find((store) => store.id === selectedStoreId) ?? null);
 	const checkedCount = $derived(items.filter((item) => checked[item.ingredientId]).length);
+
+	$effect(() => {
+		const key = storeStorageKey;
+		try {
+			const raw = localStorage.getItem(key);
+			const resolved = resolveStoreSelection(stores, raw);
+			selectedStoreId = resolved;
+			if (!resolved && raw) localStorage.removeItem(key);
+		} catch {
+			selectedStoreId = '';
+		}
+	});
+
+	function chooseStore(id: string) {
+		selectedStoreId = id;
+		try {
+			if (id) localStorage.setItem(storeStorageKey, id);
+			else localStorage.removeItem(storeStorageKey);
+		} catch {
+			// localStorage недоступен — выбор не сохраняем.
+		}
+	}
 
 	$effect(() => {
 		const key = storageKey;
@@ -95,6 +139,30 @@
 					style={`width: ${(checkedCount / items.length) * 100}%`}
 				></div>
 			</div>
+			<div class="mt-4 space-y-1">
+				<label for="shopping-store" class="text-sm font-medium">Магазин</label>
+				{#if stores.length > 0}
+					<select
+						id="shopping-store"
+						class="h-9 w-full rounded-none border border-input bg-background px-2 text-sm"
+						value={selectedStoreId}
+						onchange={(event) => chooseStore(event.currentTarget.value)}
+					>
+						<option value="">Не выбран</option>
+						{#each stores as store (store.id)}
+							<option value={store.id}>{store.name}</option>
+						{/each}
+					</select>
+					<p class="text-xs text-muted-foreground">
+						Выберите магазин, чтобы увидеть, каких товаров в нём нет.
+					</p>
+				{:else}
+					<p class="text-sm text-muted-foreground">
+						Магазины не добавлены.
+						<a href="/stores" class="underline">Добавить магазин</a>
+					</p>
+				{/if}
+			</div>
 		</div>
 
 		{#each groups as group (group.category)}
@@ -104,25 +172,30 @@
 				</h3>
 				<ul class="mt-2 divide-y divide-border/70">
 					{#each group.items as item (item.ingredientId)}
-						<li class="flex items-center justify-between gap-4 py-2.5">
-							<label class="flex cursor-pointer items-center gap-3 text-base">
-								<input
-									type="checkbox"
-									class="size-5 accent-primary"
-									checked={checked[item.ingredientId] ?? false}
-									onchange={(event) => toggle(item.ingredientId, event.currentTarget.checked)}
-								/>
-								<span
-									class={checked[item.ingredientId]
-										? 'text-muted-foreground line-through'
-										: ''}
-								>
-									{item.name}
+						<li class="py-2.5">
+							<div class="flex items-center justify-between gap-4">
+								<label class="flex cursor-pointer items-center gap-3 text-base">
+									<input
+										type="checkbox"
+										class="size-5 accent-primary"
+										checked={checked[item.ingredientId] ?? false}
+										onchange={(event) => toggle(item.ingredientId, event.currentTarget.checked)}
+									/>
+									<span
+										class={checked[item.ingredientId]
+											? 'text-muted-foreground line-through'
+											: ''}
+									>
+										{item.name}
+									</span>
+								</label>
+								<span class="text-sm text-muted-foreground">
+									{formatAmount(item.amount, item.unit)}
 								</span>
-							</label>
-							<span class="text-sm text-muted-foreground">
-								{formatAmount(item.amount, item.unit)}
-							</span>
+							</div>
+							{#if selectedStore && !storeHasIngredient(selectedStore, item.ingredientId)}
+								<p class="mt-1 text-xs text-destructive">Нет в выбранном магазине</p>
+							{/if}
 						</li>
 					{/each}
 				</ul>

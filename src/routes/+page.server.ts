@@ -2,7 +2,9 @@ import { fail, redirect } from '@sveltejs/kit';
 import { isDateOnly, mondayOf, toDateString, upcomingMonday, weekDates } from '$lib/domain/dates';
 import { MEALS, type Meal } from '$lib/domain/types';
 import { loadCatalog } from '$lib/server/catalog';
+import { getProfile } from '$lib/server/profile';
 import { replacePlanSlot } from '$lib/server/plan-replacement';
+import { listStores } from '$lib/server/store-service';
 import {
 	getPlanSlots,
 	getPlanStatus,
@@ -17,13 +19,17 @@ export const load = ({ url }) => {
 		weekParam && isDateOnly(weekParam) && mondayOf(weekParam) === weekParam
 			? weekParam
 			: upcomingMonday(toDateString(new Date()));
+	const catalog = loadCatalog();
 	return {
 		weekStart,
 		weekDates: weekDates(weekStart),
 		plan: getPlanStatus(weekStart),
 		slots: getPlanSlots(weekStart),
 		shopping: getShoppingList(weekStart),
-		summary: getPlanSummary(weekStart)
+		summary: getPlanSummary(weekStart),
+		stores: listStores(),
+		ingredients: catalog.ingredients,
+		profile: getProfile()
 	};
 };
 
