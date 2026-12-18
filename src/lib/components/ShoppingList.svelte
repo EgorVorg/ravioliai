@@ -2,7 +2,11 @@
 	import { Button } from '$lib/components/ui/button';
 	import { formatAmount } from '$lib/domain/format';
 	import { CATEGORY_LABELS } from '$lib/domain/labels';
-	import { resolveStoreSelection, storeHasIngredient } from '$lib/domain/store-assortment';
+	import {
+		resolveStoreSelection,
+		storeHasIngredient,
+		suggestedSubstitutes
+	} from '$lib/domain/store-assortment';
 	import type {
 		Ingredient,
 		IngredientCategory,
@@ -195,6 +199,16 @@
 							</div>
 							{#if selectedStore && !storeHasIngredient(selectedStore, item.ingredientId)}
 								<p class="mt-1 text-xs text-destructive">Нет в выбранном магазине</p>
+								{@const substitutes = suggestedSubstitutes(
+									item.ingredientId,
+									ingredients,
+									profile
+								)}
+								{#if substitutes.length > 0}
+									<p class="mt-0.5 text-xs text-muted-foreground">
+										Возможная замена: {substitutes.map((substitute) => substitute.name).join(', ')}
+									</p>
+								{/if}
 							{/if}
 						</li>
 					{/each}
