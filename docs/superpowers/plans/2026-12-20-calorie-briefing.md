@@ -264,13 +264,13 @@ it('marks pre-existing profiles as onboarded during migration', () => {
 		writeFileSync(journalPath, JSON.stringify(journal));
 		const db = createDb(':memory:');
 		migrateDb(db, oldDir);
-		db.$client
-			.prepare(
+		db.run(
+			sql.raw(
 				`insert into profile
 				(id, servings, meals, diet, max_cook_time_min, allergens, liked_ingredient_ids, disliked_ingredient_ids, liked_cuisines, updated_at)
 				values (1, 2, '["breakfast"]', 'none', null, '[]', '[]', '[]', '[]', 1700000000000)`
 			)
-			.run();
+		);
 		migrateDb(db);
 		expect(getOnboardingCompletedAt(db)?.getTime()).toBe(1700000000000);
 		expect(getProfile(db).sex).toBeNull();
@@ -281,7 +281,7 @@ it('marks pre-existing profiles as onboarded during migration', () => {
 });
 ```
 
-Add imports for `mkdtempSync`, `cpSync`, `readFileSync`, `writeFileSync`, `rmSync`, `tmpdir`, `join`, and profile helpers; introduce `freshDb()` using `createDb(':memory:')`, `migrateDb(db)`.
+Add imports for `mkdtempSync`, `cpSync`, `readFileSync`, `writeFileSync`, `rmSync`, `tmpdir`, `join`, `sql` from `drizzle-orm`, and profile helpers; introduce `freshDb()` using `createDb(':memory:')`, `migrateDb(db)`.
 
 - [ ] **Step 2: Run tests and confirm they fail**
 

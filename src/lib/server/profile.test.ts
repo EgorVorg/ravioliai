@@ -2,6 +2,7 @@ import { it, expect } from 'vitest';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { sql } from 'drizzle-orm';
 import { createDb, migrateDb, type Db } from './db/index';
 import {
 	DEFAULT_PROFILE,
@@ -84,13 +85,13 @@ it('marks pre-existing profiles as onboarded during migration', () => {
 
 		const db = createDb(':memory:');
 		migrateDb(db, oldDir);
-		db.$client
-			.prepare(
+		db.run(
+			sql.raw(
 				`insert into profile
 				(id, servings, meals, diet, max_cook_time_min, allergens, liked_ingredient_ids, disliked_ingredient_ids, liked_cuisines, updated_at)
 				values (1, 2, '["breakfast"]', 'none', null, '[]', '[]', '[]', '[]', 1700000000000)`
 			)
-			.run();
+		);
 		migrateDb(db);
 
 		expect(getOnboardingCompletedAt(db)?.getTime()).toBe(1700000000000);
