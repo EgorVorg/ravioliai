@@ -26,27 +26,29 @@
 </svelte:head>
 
 <div class="min-h-screen bg-background text-foreground">
-	<header class="border-b">
-		<div class="mx-auto flex max-w-[2800px] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
-			<a href="/" class="text-lg font-semibold">RavioliAI</a>
-			<nav class="flex items-center gap-1">
-				{#each links as link (link.href)}
-					<a
-						href={link.href}
-						class={cn(
-							buttonVariants({
-								variant: isActive(link.href, page.url.pathname) ? 'default' : 'ghost',
-								size: 'default'
-							}),
-							'text-sm'
-						)}
-					>
-						{link.label}
-					</a>
-				{/each}
-			</nav>
-		</div>
-	</header>
+	{#if !page.url.pathname.startsWith('/onboarding')}
+		<header class="border-b">
+			<div class="mx-auto flex max-w-[2800px] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
+				<a href="/" class="text-lg font-semibold">RavioliAI</a>
+				<nav class="flex items-center gap-1">
+					{#each links as link (link.href)}
+						<a
+							href={link.href}
+							class={cn(
+								buttonVariants({
+									variant: isActive(link.href, page.url.pathname) ? 'default' : 'ghost',
+									size: 'default'
+								}),
+								'text-sm'
+							)}
+						>
+							{link.label}
+						</a>
+					{/each}
+				</nav>
+			</div>
+		</header>
+	{/if}
 	<main class="mx-auto max-w-[2800px] px-4 py-8 sm:px-6 lg:px-8">
 		{@render children()}
 	</main>
