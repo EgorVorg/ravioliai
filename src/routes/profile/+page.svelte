@@ -1,11 +1,14 @@
 <script lang="ts">
 	import * as Alert from '$lib/components/ui/alert';
-	import { Button } from '$lib/components/ui/button';
+	import { Button, buttonVariants } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
+	import { calculateCalorieTarget } from '$lib/domain/calorie-target';
 
 	let { data, form } = $props();
+
+	const target = $derived(calculateCalorieTarget(data.profile));
 
 	let likedSearch = $state('');
 	let dislikedSearch = $state('');
@@ -19,11 +22,19 @@
 </script>
 
 <div class="space-y-6">
-	<div>
-		<h1 class="text-3xl font-semibold">Профиль</h1>
-		<p class="text-base text-muted-foreground">
-			Применяется при следующей сборке меню. Уже собранное меню не меняется.
-		</p>
+	<div class="flex flex-wrap items-start justify-between gap-4">
+		<div>
+			<h1 class="text-3xl font-semibold">Профиль</h1>
+			<p class="text-base text-muted-foreground">
+				Применяется при следующей сборке меню. Уже собранное меню не меняется.
+			</p>
+		</div>
+		<a
+			href="/onboarding"
+			class={buttonVariants({ variant: 'outline', size: 'lg' }) + ' text-sm'}
+		>
+			Пройти брифинг заново
+		</a>
 	</div>
 
 	{#if form?.errors?.length}
@@ -130,6 +141,133 @@
 						{/each}
 					</div>
 				</fieldset>
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<Card.Title class="text-base">Цель и параметры</Card.Title>
+				<Card.Description class="text-sm">
+					Нужны для расчёта ориентировочной нормы калорий. Влияют на следующую сборку меню.
+				</Card.Description>
+			</Card.Header>
+			<Card.Content class="space-y-5">
+				<div class="grid gap-4 sm:grid-cols-3">
+					<div class="space-y-2">
+						<Label for="sex">Пол</Label>
+						<select
+							id="sex"
+							name="sex"
+							class="h-9 w-full rounded-none border border-input bg-background px-3 text-base"
+						>
+							<option value="" selected={data.profile.sex === null || data.profile.sex === undefined}>
+								Не выбрано
+							</option>
+							{#each data.sexes as option}
+								<option value={option.code} selected={data.profile.sex === option.code}>
+									{option.label}
+								</option>
+							{/each}
+						</select>
+					</div>
+					<div class="space-y-2">
+						<Label for="goal">Цель</Label>
+						<select
+							id="goal"
+							name="goal"
+							class="h-9 w-full rounded-none border border-input bg-background px-3 text-base"
+						>
+							<option value="" selected={data.profile.goal === null || data.profile.goal === undefined}>
+								Не выбрано
+							</option>
+							{#each data.goals as option}
+								<option value={option.code} selected={data.profile.goal === option.code}>
+									{option.label}
+								</option>
+							{/each}
+						</select>
+					</div>
+					<div class="space-y-2">
+						<Label for="activity">Активность</Label>
+						<select
+							id="activity"
+							name="activity"
+							class="h-9 w-full rounded-none border border-input bg-background px-3 text-base"
+						>
+							<option
+								value=""
+								selected={data.profile.activity === null || data.profile.activity === undefined}
+							>
+								Не выбрано
+							</option>
+							{#each data.activities as option}
+								<option value={option.code} selected={data.profile.activity === option.code}>
+									{option.label}
+								</option>
+							{/each}
+						</select>
+					</div>
+				</div>
+
+				<div class="grid gap-4 sm:grid-cols-3">
+					<div class="space-y-2">
+						<Label for="age">Возраст, лет</Label>
+						<Input
+							id="age"
+							name="age"
+							type="number"
+							min="18"
+							max="100"
+							step="1"
+							class="h-9 text-sm"
+							value={data.profile.age ?? ''}
+						/>
+					</div>
+					<div class="space-y-2">
+						<Label for="heightCm">Рост, см</Label>
+						<Input
+							id="heightCm"
+							name="heightCm"
+							type="number"
+							min="120"
+							max="230"
+							step="1"
+							class="h-9 text-sm"
+							value={data.profile.heightCm ?? ''}
+						/>
+					</div>
+					<div class="space-y-2">
+						<Label for="weightKg">Вес, кг</Label>
+						<Input
+							id="weightKg"
+							name="weightKg"
+							type="number"
+							min="35"
+							max="250"
+							step="0.1"
+							class="h-9 text-sm"
+							value={data.profile.weightKg ?? ''}
+						/>
+					</div>
+				</div>
+
+				<div class="border-t pt-4">
+					{#if target}
+						<p class="text-lg font-semibold">≈ {target.targetCalories} ккал/день</p>
+						<p class="text-xs text-muted-foreground">
+							Ориентировочная норма. Расчёт не является медицинской рекомендацией.
+						</p>
+						{#if target.clamped}
+							<p class="mt-1 text-xs text-destructive">
+								Расчёт был ниже безопасного минимума и поднят до него.
+							</p>
+						{/if}
+					{:else}
+						<p class="text-sm text-muted-foreground">
+							Заполните пол, возраст, рост, вес, активность и цель, чтобы рассчитать норму.
+						</p>
+					{/if}
+				</div>
 			</Card.Content>
 		</Card.Root>
 

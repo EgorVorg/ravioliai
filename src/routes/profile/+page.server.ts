@@ -2,8 +2,22 @@ import { fail } from '@sveltejs/kit';
 import { loadCatalog } from '$lib/server/catalog';
 import { getProfile, saveProfile } from '$lib/server/profile';
 import { parseProfileForm } from '$lib/server/profile-input';
-import { ALLERGEN_LABELS, DIET_LABELS, MEAL_LABELS } from '$lib/domain/labels';
-import { ALLERGENS, DIETS, MEALS } from '$lib/domain/types';
+import {
+	ACTIVITY_LABELS,
+	ALLERGEN_LABELS,
+	CALORIE_GOAL_LABELS,
+	DIET_LABELS,
+	MEAL_LABELS,
+	SEX_LABELS
+} from '$lib/domain/labels';
+import {
+	ACTIVITY_LEVELS,
+	ALLERGENS,
+	CALORIE_GOALS,
+	DIETS,
+	MEALS,
+	SEXES
+} from '$lib/domain/types';
 
 export const load = () => {
 	const catalog = loadCatalog();
@@ -17,7 +31,10 @@ export const load = () => {
 		),
 		meals: MEALS.map((code) => ({ code, label: MEAL_LABELS[code] })),
 		allergens: ALLERGENS.map((code) => ({ code, label: ALLERGEN_LABELS[code] })),
-		diets: DIETS.map((code) => ({ code, label: DIET_LABELS[code] }))
+		diets: DIETS.map((code) => ({ code, label: DIET_LABELS[code] })),
+		sexes: SEXES.map((code) => ({ code, label: SEX_LABELS[code] })),
+		goals: CALORIE_GOALS.map((code) => ({ code, label: CALORIE_GOAL_LABELS[code] })),
+		activities: ACTIVITY_LEVELS.map((code) => ({ code, label: ACTIVITY_LABELS[code] }))
 	};
 };
 

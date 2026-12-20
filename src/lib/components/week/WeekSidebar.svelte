@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button, buttonVariants } from '$lib/components/ui/button';
 	import { cn } from '$lib/utils';
+	import { isCalorieTargetMissed } from '$lib/domain/calorie-target';
 	import AnimatedNumber from './AnimatedNumber.svelte';
 	import type { PlanStatusView, PlanSummary } from '$lib/domain/types';
 
@@ -12,6 +13,11 @@
 
 	const generating = $derived(plan?.generating === true);
 	const active = $derived(plan?.active === true);
+	const targetMissed = $derived(
+		summary !== null &&
+			summary.targetCalories !== null &&
+			isCalorieTargetMissed(summary.averageCaloriesPerDay, summary.targetCalories)
+	);
 </script>
 
 <aside class="w-full shrink-0 space-y-5 lg:sticky lg:top-8 lg:w-56">
@@ -33,6 +39,19 @@
 		</p>
 		{#if summary}
 			<p class="mt-1 text-xs text-muted-foreground">Расчёт примерный</p>
+			{#if summary.targetCalories !== null}
+				<p
+					class={targetMissed
+						? 'mt-1 text-xs text-destructive'
+						: 'mt-1 text-xs text-muted-foreground'}
+				>
+					{#if targetMissed}
+						Меню вне цели: {summary.averageCaloriesPerDay} из {summary.targetCalories} ккал
+					{:else}
+						Цель: {summary.targetCalories} ккал/день
+					{/if}
+				</p>
+			{/if}
 		{/if}
 		<dl class="mt-4 grid grid-cols-3 gap-2 border-t pt-3 text-muted-foreground">
 			<div>
