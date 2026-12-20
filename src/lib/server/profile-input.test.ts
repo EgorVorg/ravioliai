@@ -33,9 +33,53 @@ it('parses a valid form', () => {
 			allergens: ['milk'],
 			likedIngredientIds: ['tomato'],
 			dislikedIngredientIds: [],
-			likedCuisines: ['русская']
+			likedCuisines: ['русская'],
+			sex: null,
+			age: null,
+			heightCm: null,
+			weightKg: null,
+			activity: null,
+			goal: null
 		}
 	});
+});
+
+it('parses body parameters', () => {
+	const fd = validForm();
+	fd.set('sex', 'male');
+	fd.set('age', '30');
+	fd.set('heightCm', '180');
+	fd.set('weightKg', '80.5');
+	fd.set('activity', 'moderate');
+	fd.set('goal', 'lose');
+	const result = parseProfileForm(fd, catalog);
+	expect(result.ok && result.value).toMatchObject({
+		sex: 'male',
+		age: 30,
+		heightCm: 180,
+		weightKg: 80.5,
+		activity: 'moderate',
+		goal: 'lose'
+	});
+});
+
+it('requires body parameters when parsing the onboarding form', () => {
+	expect(parseProfileForm(validForm(), catalog, { requireCalorieProfile: true }).ok).toBe(false);
+});
+
+it('rejects invalid body parameters', () => {
+	for (const [field, value] of [
+		['sex', 'other'],
+		['age', '17'],
+		['heightCm', '119'],
+		['weightKg', '251'],
+		['activity', 'unknown'],
+		['goal', 'unknown']
+	]) {
+		const fd = validForm();
+		fd.set(field, value);
+		expect(parseProfileForm(fd, catalog).ok).toBe(false);
+	}
 });
 
 it('rejects empty meals', () => {

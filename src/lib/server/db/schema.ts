@@ -1,14 +1,26 @@
 import { integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import type {
+	ActivityLevel,
 	Allergen,
+	CalorieGoal,
 	Diet,
 	IngredientCategory,
 	Meal,
 	PlanStatus,
 	ProfileSnapshot,
+	Sex,
 	Unit
 } from '../../domain/types';
-import { DIETS, INGREDIENT_CATEGORIES, MEALS, PLAN_STATUSES, UNITS } from '../../domain/types';
+import {
+	ACTIVITY_LEVELS,
+	CALORIE_GOALS,
+	DIETS,
+	INGREDIENT_CATEGORIES,
+	MEALS,
+	PLAN_STATUSES,
+	SEXES,
+	UNITS
+} from '../../domain/types';
 
 export const profile = sqliteTable('profile', {
 	id: integer('id').primaryKey(),
@@ -22,6 +34,13 @@ export const profile = sqliteTable('profile', {
 		.$type<string[]>()
 		.notNull(),
 	likedCuisines: text('liked_cuisines', { mode: 'json' }).$type<string[]>().notNull(),
+	sex: text('sex', { enum: SEXES }).$type<Sex>(),
+	age: integer('age'),
+	heightCm: integer('height_cm'),
+	weightKg: real('weight_kg'),
+	activity: text('activity', { enum: ACTIVITY_LEVELS }).$type<ActivityLevel>(),
+	goal: text('goal', { enum: CALORIE_GOALS }).$type<CalorieGoal>(),
+	onboardingCompletedAt: integer('onboarding_completed_at', { mode: 'timestamp_ms' }),
 	updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull()
 });
 

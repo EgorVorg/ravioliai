@@ -1,11 +1,25 @@
 import type {
+	ActivityLevel,
 	Allergen,
+	CalorieGoal,
 	Catalog,
 	Diet,
 	Meal,
-	ProfileSnapshot
+	ProfileSnapshot,
+	Sex
 } from '../domain/types';
-import { ALLERGENS, DIETS, MEALS } from '../domain/types';
+import {
+	ACTIVITY_LEVELS,
+	ALLERGENS,
+	CALORIE_GOALS,
+	DIETS,
+	MEALS,
+	SEXES
+} from '../domain/types';
+
+export interface ParseProfileOptions {
+	requireCalorieProfile?: boolean;
+}
 
 function list(formData: FormData, key: string): string[] {
 	return [...new Set(formData.getAll(key).map(String))];
@@ -15,9 +29,59 @@ function isIntegerString(value: string): boolean {
 	return /^\d+$/.test(value.trim());
 }
 
+function optionalInteger(
+	formData: FormData,
+	key: string,
+	min: number,
+	max: number,
+	error: string,
+	errors: string[]
+): number | null {
+	const raw = String(formData.get(key) ?? '').trim();
+	if (raw === '') return null;
+	if (!isIntegerString(raw)) {
+		errors.push(error);
+		return null;
+	}
+	const value = Number(raw);
+	if (value < min || value > max) {
+		errors.push(error);
+		return null;
+	}
+	return value;
+}
+
+function optionalWeight(formData: FormData, errors: string[]): number | null {
+	const raw = String(formData.get('weightKg') ?? '').trim();
+	if (raw === '') return null;
+	const value = Number(raw);
+	if (!Number.isFinite(value) || value < 35 || value > 250) {
+		errors.push('Вес: число от 35 до 250 кг.');
+		return null;
+	}
+	return value;
+}
+
+function optionalEnum<T extends string>(
+	formData: FormData,
+	key: string,
+	values: readonly T[],
+	error: string,
+	errors: string[]
+): T | null {
+	const raw = String(formData.get(key) ?? '').trim();
+	if (raw === '') return null;
+	if (!values.includes(raw as T)) {
+		errors.push(error);
+		return null;
+	}
+	return raw as T;
+}
+
 export function parseProfileForm(
 	formData: FormData,
-	catalog: Catalog
+	catalog: Catalog,
+	options: ParseProfileOptions = {}
 ): { ok: true; value: ProfileSnapshot } | { ok: false; errors: string[] } {
 	const errors: string[] = [];
 
@@ -43,6 +107,33 @@ export function parseProfileForm(
 		} else {
 			maxCookTimeMin = value;
 		}
+	}
+
+	const sex = optionalEnum<Sex>(formData, 'sex', SEXES, 'Неизвестный пол.', errors);
+	const age = optionalInteger(formData, 'age', 18, 100, 'Возраст: целое число от 18 до 100 лет.', errors);
+	const heightCm = optionalInteger(
+		formData,
+		'heightCm',
+		120,
+		230,
+		'Рост: целое число от 120 до 230 см.',
+		errors
+	);
+	const weightKg = optionalWeight(formData, errors);
+	const activity = optionalEnum<ActivityLevel>(
+		formData,
+		'activity',
+		ACTIVITY_LEVELS,
+		'Неизвестный уровень активности.',
+		errors
+	);
+	const goal = optionalEnum<CalorieGoal>(formData, 'goal', CALORIE_GOALS, 'Неизвестная цель.', errors);
+
+	if (
+		options.requireCalorieProfile &&
+		[sex, age, heightCm, weightKg, activity, goal].some((value) => value === null)
+	) {
+		errors.push('Заполните пол, возраст, рост, вес, активность и цель.');
 	}
 
 	const allergens = list(formData, 'allergens');
@@ -78,7 +169,13 @@ export function parseProfileForm(
 			allergens: allergens as Allergen[],
 			likedIngredientIds,
 			dislikedIngredientIds,
-			likedCuisines
+			likedCuisines,
+			sex,
+			age,
+			heightCm,
+			weightKg,
+			activity,
+			goal
 		}
 	};
 }

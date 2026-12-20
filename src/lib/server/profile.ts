@@ -12,7 +12,13 @@ export const DEFAULT_PROFILE: ProfileSnapshot = {
 	allergens: [],
 	likedIngredientIds: [],
 	dislikedIngredientIds: [],
-	likedCuisines: []
+	likedCuisines: [],
+	sex: null,
+	age: null,
+	heightCm: null,
+	weightKg: null,
+	activity: null,
+	goal: null
 };
 
 export function getProfile(db: Db = getDb()): ProfileSnapshot {
@@ -26,7 +32,13 @@ export function getProfile(db: Db = getDb()): ProfileSnapshot {
 			allergens: row.allergens,
 			likedIngredientIds: row.likedIngredientIds,
 			dislikedIngredientIds: row.dislikedIngredientIds,
-			likedCuisines: row.likedCuisines
+			likedCuisines: row.likedCuisines,
+			sex: row.sex,
+			age: row.age,
+			heightCm: row.heightCm,
+			weightKg: row.weightKg,
+			activity: row.activity,
+			goal: row.goal
 		};
 	}
 	saveProfile(DEFAULT_PROFILE, db);
@@ -38,5 +50,21 @@ export function saveProfile(input: ProfileSnapshot, db: Db = getDb()): void {
 	db.insert(profileTable)
 		.values(row)
 		.onConflictDoUpdate({ target: profileTable.id, set: row })
+		.run();
+}
+
+export function getOnboardingCompletedAt(db: Db = getDb()): Date | null {
+	const row = db
+		.select({ onboardingCompletedAt: profileTable.onboardingCompletedAt })
+		.from(profileTable)
+		.where(eq(profileTable.id, 1))
+		.get();
+	return row?.onboardingCompletedAt ?? null;
+}
+
+export function setOnboardingCompletedAt(value: Date | null, db: Db = getDb()): void {
+	db.update(profileTable)
+		.set({ onboardingCompletedAt: value, updatedAt: new Date() })
+		.where(eq(profileTable.id, 1))
 		.run();
 }
