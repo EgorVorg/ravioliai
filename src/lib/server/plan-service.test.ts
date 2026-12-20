@@ -56,6 +56,24 @@ it('summarizes the active plan using the snapshot servings', () => {
 	expect(getPlanSummary('2026-12-28', { db })).toBeNull();
 });
 
+it('keeps the snapshot calorie target in the summary after profile edits', () => {
+	const db = seededDb();
+	const profile = {
+		...getProfile(db),
+		sex: 'female' as const,
+		age: 60,
+		heightCm: 150,
+		weightKg: 45,
+		activity: 'sedentary' as const,
+		goal: 'lose' as const
+	};
+	const { attemptId } = startPlanAttempt('2026-12-21', profile, { db });
+	runPlanAttempt('2026-12-21', attemptId, seedCatalog, { db });
+	expect(getPlanSummary('2026-12-21', { db })?.targetCalories).toBe(1200);
+	saveProfile({ ...profile, weightKg: 50 }, db);
+	expect(getPlanSummary('2026-12-21', { db })?.targetCalories).toBe(1200);
+});
+
 it('keeps the old summary while a regeneration is pending', () => {
 	const db = seededDb();
 	const profile = getProfile(db);

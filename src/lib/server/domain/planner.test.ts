@@ -146,6 +146,75 @@ it('prefers recipes with liked ingredients when slots are limited', () => {
 	if (result.ok) expect(result.slots.map((s) => s.recipeId)).toContain('liked');
 });
 
+it('uses the target to override preferences without prorating a single meal', () => {
+	const ingredients = [
+		makeIngredient('base', { category: 'grains' }),
+		makeIngredient('walnut', { category: 'nuts' })
+	];
+	const baseLine = [{ ingredientId: 'base', amount: 100, unit: 'g' as const }];
+	const high = Array.from({ length: 7 }, (_, i) =>
+		makeRecipe(`high${i}`, {
+			mealTypes: ['breakfast'],
+			caloriesPerServing: 1200,
+			cuisine: 'обычная',
+			ingredients: baseLine
+		})
+	);
+	const low = Array.from({ length: 7 }, (_, i) =>
+		makeRecipe(`low${i}`, {
+			mealTypes: ['breakfast'],
+			caloriesPerServing: 100,
+			cuisine: 'обычная',
+			ingredients: [...baseLine, { ingredientId: 'walnut', amount: 10, unit: 'g' as const }]
+		})
+	);
+	const catalog = { ingredients, recipes: [...high, ...low] };
+	const noTarget = profileWith({
+		meals: ['breakfast'],
+		servings: 1,
+		likedIngredientIds: ['walnut']
+	});
+	const withTarget = profileWith({
+		...noTarget,
+		sex: 'female',
+		age: 60,
+		heightCm: 150,
+		weightKg: 45,
+		activity: 'sedentary',
+		goal: 'lose'
+	});
+	const without = generatePlan(catalog, noTarget, 1);
+	const targeted = generatePlan(catalog, withTarget, 1);
+	expect(without.ok && targeted.ok).toBe(true);
+	if (!without.ok || !targeted.ok) return;
+	expect(without.slots.every((s) => s.recipeId.startsWith('low'))).toBe(true);
+	expect(targeted.slots.every((s) => s.recipeId.startsWith('high'))).toBe(true);
+});
+
+it('still returns a plan when the target is unreachable at fixed portions', () => {
+	const ingredients = [makeIngredient('base', { category: 'grains' })];
+	const recipes = Array.from({ length: 7 }, (_, i) =>
+		makeRecipe(`b${i}`, {
+			mealTypes: ['breakfast'],
+			ingredients: [{ ingredientId: 'base', amount: 100, unit: 'g' }]
+		})
+	);
+	const result = generatePlan(
+		{ ingredients, recipes },
+		profileWith({
+			meals: ['breakfast'],
+			sex: 'male',
+			age: 30,
+			heightCm: 180,
+			weightKg: 80,
+			activity: 'moderate',
+			goal: 'maintain'
+		}),
+		1
+	);
+	expect(result.ok).toBe(true);
+});
+
 it('excludes every one of the 14 allergen codes, including optional ingredients', () => {
 	for (const allergen of ALLERGENS) {
 		const ingredient = makeIngredient(allergen, { allergens: [allergen] });

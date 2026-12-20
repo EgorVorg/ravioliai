@@ -1,3 +1,4 @@
+import { calculateCalorieTarget, calorieTolerance } from '../../domain/calorie-target';
 import { MEAL_LABELS } from '../../domain/labels';
 import type {
 	Catalog,
@@ -150,6 +151,9 @@ export function generatePlan(
 ): PlanResult {
 	const ingredientsById = new Map(catalog.ingredients.map((i) => [i.id, i]));
 	const recipeById = new Map(catalog.recipes.map((r) => [r.id, r]));
+	const caloriesById = new Map(catalog.recipes.map((r) => [r.id, r.caloriesPerServing]));
+	const targetCalories = calculateCalorieTarget(profile)?.targetCalories ?? null;
+	const targetTolerance = targetCalories === null ? 0 : calorieTolerance(targetCalories);
 	const planMeals = [...new Set(profile.meals)];
 
 	const eligible = new Map<Meal, Recipe[]>();
@@ -292,6 +296,17 @@ export function generatePlan(
 		}
 		for (const count of proteinCounts.values()) {
 			if (count > 3) value -= count - 3;
+		}
+		if (targetCalories !== null) {
+			for (let day = 0; day < PLANNING_DAYS; day++) {
+				let dayCalories = 0;
+				for (const meal of planMeals) {
+					const recipeId = grid.get(meal)![day];
+					dayCalories += (caloriesById.get(recipeId) ?? 0) * profile.servings;
+				}
+				const excess = Math.abs(dayCalories - targetCalories) - targetTolerance;
+				if (excess > 0) value -= 3 * (excess / 100) ** 2;
+			}
 		}
 		return value;
 	};

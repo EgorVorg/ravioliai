@@ -7,6 +7,7 @@ import type {
 	ShoppingItem
 } from '../domain/types';
 import { MEALS } from '../domain/types';
+import { calculateCalorieTarget } from '../domain/calorie-target';
 import { isDateOnly, mondayOf } from '../domain/dates';
 import { generatePlan } from './domain/planner';
 import { computeShoppingList } from './domain/shopping';
@@ -254,7 +255,12 @@ export function getPlanSummary(
 	const db = deps.db ?? getDb();
 	const plan = db.select().from(plans).where(eq(plans.weekStart, weekStart)).get();
 	if (!plan || plan.readyAt === null || !plan.profileSnapshot) return null;
-	return summarizePlan(getPlanSlots(weekStart, deps), plan.profileSnapshot.servings);
+	const targetCalories = calculateCalorieTarget(plan.profileSnapshot)?.targetCalories ?? null;
+	return summarizePlan(
+		getPlanSlots(weekStart, deps),
+		plan.profileSnapshot.servings,
+		targetCalories
+	);
 }
 
 export function getShoppingList(

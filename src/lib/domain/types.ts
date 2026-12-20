@@ -153,6 +153,7 @@ export interface PlanSummary {
 	dishCount: number;
 	averageCookTimeMin: number;
 	cuisineCount: number;
+	targetCalories: number | null;
 }
 
 export interface ReplacementCandidate {

@@ -11,7 +11,8 @@ it('averages calories over the week and rounds to tens', () => {
 		averageCaloriesPerDay: 330,
 		dishCount: 7,
 		averageCookTimeMin: 30,
-		cuisineCount: 2
+		cuisineCount: 2,
+		targetCalories: null
 	});
 });
 
@@ -29,6 +30,17 @@ it('returns zeros for an empty plan', () => {
 		averageCaloriesPerDay: 0,
 		dishCount: 0,
 		averageCookTimeMin: 0,
-		cuisineCount: 0
+		cuisineCount: 0,
+		targetCalories: null
 	});
+});
+
+it('includes the target calories in the summary', () => {
+	const slots = Array.from({ length: 7 }, () => ({
+		caloriesPerServing: 300,
+		cookTimeMin: 20,
+		cuisine: 'русская'
+	}));
+	expect(summarizePlan(slots, 1, 2000).targetCalories).toBe(2000);
+	expect(summarizePlan(slots, 1).targetCalories).toBeNull();
 });
