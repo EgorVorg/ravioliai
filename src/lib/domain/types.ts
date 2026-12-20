@@ -42,6 +42,21 @@ export type IngredientCategory = (typeof INGREDIENT_CATEGORIES)[number];
 export const DIETS = ['none', 'vegetarian', 'vegan'] as const;
 export type Diet = (typeof DIETS)[number];
 
+export const SEXES = ['male', 'female'] as const;
+export type Sex = (typeof SEXES)[number];
+
+export const CALORIE_GOALS = ['lose', 'maintain', 'gain'] as const;
+export type CalorieGoal = (typeof CALORIE_GOALS)[number];
+
+export const ACTIVITY_LEVELS = [
+	'sedentary',
+	'light',
+	'moderate',
+	'high',
+	'very_high'
+] as const;
+export type ActivityLevel = (typeof ACTIVITY_LEVELS)[number];
+
 export const PLAN_STATUSES = ['queued', 'generating', 'ready', 'failed'] as const;
 export type PlanStatus = (typeof PLAN_STATUSES)[number];
 
@@ -54,6 +69,12 @@ export interface ProfileSnapshot {
 	likedIngredientIds: string[];
 	dislikedIngredientIds: string[];
 	likedCuisines: string[];
+	sex?: Sex | null;
+	age?: number | null;
+	heightCm?: number | null;
+	weightKg?: number | null;
+	activity?: ActivityLevel | null;
+	goal?: CalorieGoal | null;
 }
 
 export interface Ingredient {
