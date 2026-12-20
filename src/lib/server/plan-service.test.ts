@@ -5,6 +5,7 @@ import { plans } from './db/schema';
 import { seedDatabase } from './seed';
 import { seedCatalog } from './seed-data/catalog';
 import { getProfile, saveProfile } from './profile';
+import { calculateCalorieTarget } from '../domain/calorie-target';
 import {
 	getPlanSlots,
 	getPlanStatus,
@@ -61,17 +62,19 @@ it('keeps the snapshot calorie target in the summary after profile edits', () =>
 	const profile = {
 		...getProfile(db),
 		sex: 'female' as const,
-		age: 60,
-		heightCm: 150,
-		weightKg: 45,
-		activity: 'sedentary' as const,
+		age: 30,
+		heightCm: 165,
+		weightKg: 65,
+		activity: 'moderate' as const,
 		goal: 'lose' as const
 	};
 	const { attemptId } = startPlanAttempt('2026-12-21', profile, { db });
 	runPlanAttempt('2026-12-21', attemptId, seedCatalog, { db });
-	expect(getPlanSummary('2026-12-21', { db })?.targetCalories).toBe(1200);
-	saveProfile({ ...profile, weightKg: 50 }, db);
-	expect(getPlanSummary('2026-12-21', { db })?.targetCalories).toBe(1200);
+	expect(getPlanSummary('2026-12-21', { db })?.targetCalories).toBe(1700);
+	const edited = { ...profile, weightKg: 90 };
+	expect(calculateCalorieTarget(edited)?.targetCalories).toBe(2010);
+	saveProfile(edited, db);
+	expect(getPlanSummary('2026-12-21', { db })?.targetCalories).toBe(1700);
 });
 
 it('keeps the old summary while a regeneration is pending', () => {

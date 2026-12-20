@@ -222,7 +222,7 @@
 
 	<div class="border bg-card p-5 sm:p-6">
 		<div class="flex items-start gap-4">
-			<CurrentIcon size={36} class="mt-0.5 shrink-0 text-primary" />
+			<CurrentIcon size={36} class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
 			<div class="min-w-0">
 				<p class="text-xs tracking-[0.14em] text-muted-foreground uppercase">
 					Шаг {step + 1} из {stepTitles.length}
@@ -279,7 +279,7 @@
 							bind:group={sex}
 							class="sr-only"
 						/>
-						<Icon size={28} />
+						<Icon size={28} aria-hidden="true" />
 						<span class="text-base font-medium">{option.label}</span>
 					</label>
 				{/each}
@@ -301,7 +301,7 @@
 							bind:group={goal}
 							class="sr-only"
 						/>
-						<Icon size={28} />
+						<Icon size={28} aria-hidden="true" />
 						<span class="text-base font-medium">{option.label}</span>
 					</label>
 				{/each}
@@ -316,7 +316,7 @@
 			<div class="grid gap-4 sm:grid-cols-3">
 				<div class="space-y-2">
 					<Label for="onboarding-age" class="flex items-center gap-2 text-sm">
-						<CalendarBlank size={18} />
+						<CalendarBlank size={18} aria-hidden="true" />
 						Возраст, лет
 					</Label>
 					<Input
@@ -333,7 +333,7 @@
 				</div>
 				<div class="space-y-2">
 					<Label for="onboarding-height" class="flex items-center gap-2 text-sm">
-						<Ruler size={18} />
+						<Ruler size={18} aria-hidden="true" />
 						Рост, см
 					</Label>
 					<Input
@@ -350,7 +350,7 @@
 				</div>
 				<div class="space-y-2">
 					<Label for="onboarding-weight" class="flex items-center gap-2 text-sm">
-						<Scales size={18} />
+						<Scales size={18} aria-hidden="true" />
 						Вес, кг
 					</Label>
 					<Input
@@ -384,7 +384,7 @@
 							bind:group={activity}
 							class="sr-only"
 						/>
-						<Icon size={28} class="shrink-0" />
+						<Icon size={28} class="shrink-0" aria-hidden="true" />
 						<span class="min-w-0">
 							<span class="block text-base font-medium">{option.label}</span>
 							<span class="block text-sm text-muted-foreground">{option.description}</span>
@@ -408,7 +408,7 @@
 								bind:group={meals}
 								class="sr-only"
 							/>
-							<Icon size={26} />
+							<Icon size={26} aria-hidden="true" />
 							<span class="text-base font-medium">{option.label}</span>
 						</label>
 					{/each}
@@ -417,7 +417,7 @@
 
 			<div class="max-w-xs space-y-2">
 				<Label for="onboarding-servings" class="flex items-center gap-2 text-sm">
-					<ForkKnife size={18} />
+					<ForkKnife size={18} aria-hidden="true" />
 					Порций на приём пищи
 				</Label>
 				<Input
@@ -452,7 +452,7 @@
 								bind:group={diet}
 								class="sr-only"
 							/>
-							<Icon size={26} />
+							<Icon size={26} aria-hidden="true" />
 							<span class="text-base font-medium">{option.label}</span>
 						</label>
 					{/each}
@@ -478,7 +478,7 @@
 									bind:group={likedCuisines}
 									class="sr-only"
 								/>
-								<GlobeHemisphereEast size={18} />
+								<GlobeHemisphereEast size={18} aria-hidden="true" />
 								{cuisine}
 							</label>
 						{/each}
@@ -509,7 +509,7 @@
 							bind:group={allergens}
 							class="sr-only"
 						/>
-						<WarningCircle size={22} class="shrink-0" />
+						<WarningCircle size={22} class="shrink-0" aria-hidden="true" />
 						<span class="text-base">{option.label}</span>
 					</label>
 				{/each}
@@ -582,7 +582,7 @@
 		<div class="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
 			{#if step > 0}
 				<Button type="button" variant="outline" size="lg" class="text-sm" onclick={previousStep}>
-					<ArrowLeft size={18} />
+					<ArrowLeft size={18} aria-hidden="true" />
 					Назад
 				</Button>
 			{:else}
@@ -592,11 +592,11 @@
 			{#if step < stepTitles.length - 1}
 				<Button type="button" size="lg" class="text-sm" onclick={nextStep}>
 					Далее
-					<ArrowRight size={18} />
+					<ArrowRight size={18} aria-hidden="true" />
 				</Button>
 			{:else}
 				<Button type="submit" size="lg" class="text-sm">
-					<CheckCircle size={18} />
+					<CheckCircle size={18} aria-hidden="true" />
 					Сохранить и перейти к меню
 				</Button>
 			{/if}

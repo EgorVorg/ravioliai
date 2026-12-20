@@ -20,7 +20,7 @@
 - Порции фиксированные; `PlanSlot`, слоты, список покупок, замена блюд и порции не меняют структуру.
 - Полные предпочтения (конкретные любимые/нелюбимые ингредиенты), `maxCookTimeMin` и прочие не участвующие в брифинге поля сохраняются.
 - Миграция `0003_briefing_calories.sql`; существующие строки профиля считаются прошедшими брифинг и не теряют данные. Новый профиль проходит брифинг обязательно.
-- UI русскоязычный, тёмный, острые углы, иконки с текстовыми подписями и доступные с клавиатуры.
+- UI русскоязычный, тёмный, острые углы, иконки с текстовыми подписями и доступные с клавиатуры; декоративные иконки скрыты от скринридеров через `aria-hidden="true"`.
 - После брифинга меню не собирается автоматически; новые параметры применяются при следующей генерации.
 - Существующие тесты остаются зелёными; после задач запускать `npm test`, `npm run check`, `npm run build` (где применимо).
 
@@ -430,7 +430,7 @@ it('still returns a plan when the target is unreachable at fixed portions', () =
 });
 ```
 
-In `plan-service.test.ts` add a target retention test:
+In `plan-service.test.ts` import `calculateCalorieTarget` from `../domain/calorie-target` and add a target retention test:
 
 ```ts
 it('keeps the snapshot calorie target in the summary after profile edits', () => {
@@ -438,17 +438,19 @@ it('keeps the snapshot calorie target in the summary after profile edits', () =>
 	const profile = {
 		...getProfile(db),
 		sex: 'female' as const,
-		age: 60,
-		heightCm: 150,
-		weightKg: 45,
-		activity: 'sedentary' as const,
+		age: 30,
+		heightCm: 165,
+		weightKg: 65,
+		activity: 'moderate' as const,
 		goal: 'lose' as const
 	};
 	const { attemptId } = startPlanAttempt('2026-12-21', profile, { db });
 	runPlanAttempt('2026-12-21', attemptId, seedCatalog, { db });
-	expect(getPlanSummary('2026-12-21', { db })?.targetCalories).toBe(1200);
-	saveProfile({ ...profile, weightKg: 50 }, db);
-	expect(getPlanSummary('2026-12-21', { db })?.targetCalories).toBe(1200);
+	expect(getPlanSummary('2026-12-21', { db })?.targetCalories).toBe(1700);
+	const edited = { ...profile, weightKg: 90 };
+	expect(calculateCalorieTarget(edited)?.targetCalories).toBe(2010);
+	saveProfile(edited, db);
+	expect(getPlanSummary('2026-12-21', { db })?.targetCalories).toBe(1700);
 });
 ```
 
@@ -482,6 +484,7 @@ git commit -m "feat: use calorie target in plan generation"
 **Files:**
 - Create: `src/lib/server/onboarding.ts`
 - Test: `src/lib/server/onboarding.test.ts`
+- Test: `src/lib/onboarding-icons.test.ts`
 - Create: `src/routes/+layout.server.ts`
 - Modify: `src/routes/+layout.svelte`
 - Create: `src/routes/onboarding/+page.server.ts`
@@ -576,7 +579,7 @@ redirect(303, '/');
 The page is a client-side stepper in one form with eight steps: sex, goal, body, activity, meals/servings, preferences, allergies, summary. Requirements:
 
 - Sex, goal, activity, diet use radio cards with icons; meals, cuisines, allergens use checkbox cards/chips. Use `bind:group` for selections and native named inputs for all answers, so a single form submit carries everything.
-- Icons (from `phosphor-svelte`): step icons can be `UserCircle`, `Target`, `PersonSimple`, `Fire`, `BowlFood`, `ForkKnife`, `WarningCircle`, `CheckCircle`; option icons include `GenderMale`, `GenderFemale`, `TrendDown`, `Scales`, `TrendUp`, `CalendarBlank`, `Ruler`, `Scales`, `Armchair`, `PersonSimpleWalk`, `PersonSimpleBike`, `PersonSimpleRun`, `Barbell`, `Coffee`, `BowlFood`, `ForkKnife`, `Cookie`, `Leaf`, `Plant`.
+- Icons (from `phosphor-svelte`): step icons can be `UserCircle`, `Target`, `PersonSimple`, `Fire`, `BowlFood`, `ForkKnife`, `WarningCircle`, `CheckCircle`; option icons include `GenderMale`, `GenderFemale`, `TrendDown`, `Scales`, `TrendUp`, `CalendarBlank`, `Ruler`, `Scales`, `Armchair`, `PersonSimpleWalk`, `PersonSimpleBike`, `PersonSimpleRun`, `Barbell`, `Coffee`, `BowlFood`, `ForkKnife`, `Cookie`, `Leaf`, `Plant`. Every icon is decorative and must carry `aria-hidden="true"`; `src/lib/onboarding-icons.test.ts` scans the wizard source for icon tags without it.
 - Step panels are rendered but only the active one is visible; Next validates the current step client-side, Back moves back. The final step submits the form.
 - Show the computed target from `calculateCalorieTarget` in the summary, with a clamped note and a non-medical disclaimer.
 - Use a centered focused layout; progress and step count at top. For a completed profile (re-run) show a cancel link back to `/profile`; for a fresh mandatory run do not.
