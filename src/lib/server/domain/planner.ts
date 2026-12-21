@@ -30,13 +30,11 @@ const PROTEIN_CATEGORIES = new Set<IngredientCategory>([
 	'dairy'
 ]);
 
-export function recipeIsAllowed(
+export function recipeMatchesProfile(
 	recipe: Recipe,
 	ingredientsById: ReadonlyMap<string, Ingredient>,
-	profile: ProfileSnapshot,
-	meal: Meal
+	profile: ProfileSnapshot
 ): boolean {
-	if (!recipe.mealTypes.includes(meal)) return false;
 	if (profile.maxCookTimeMin !== null && recipe.cookTimeMin > profile.maxCookTimeMin) return false;
 
 	const allergens = new Set(profile.allergens);
@@ -51,6 +49,16 @@ export function recipeIsAllowed(
 		if (forbidden.has(ingredient.category)) return false;
 	}
 	return true;
+}
+
+export function recipeIsAllowed(
+	recipe: Recipe,
+	ingredientsById: ReadonlyMap<string, Ingredient>,
+	profile: ProfileSnapshot,
+	meal: Meal
+): boolean {
+	if (!recipe.mealTypes.includes(meal)) return false;
+	return recipeMatchesProfile(recipe, ingredientsById, profile);
 }
 
 export function recipePreferenceScore(recipe: Recipe, profile: ProfileSnapshot): number {
