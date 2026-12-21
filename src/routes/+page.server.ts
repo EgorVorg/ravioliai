@@ -3,6 +3,7 @@ import { isDateOnly, mondayOf, toDateString, upcomingMonday, weekDates } from '$
 import { MEALS, type Meal } from '$lib/domain/types';
 import { loadCatalog } from '$lib/server/catalog';
 import { getProfile } from '$lib/server/profile';
+import { collectRecipeDetails } from '$lib/server/recipe-detail';
 import { replacePlanSlot } from '$lib/server/plan-replacement';
 import { listStores } from '$lib/server/store-service';
 import {
@@ -20,16 +21,23 @@ export const load = ({ url }) => {
 			? weekParam
 			: upcomingMonday(toDateString(new Date()));
 	const catalog = loadCatalog();
+	const profile = getProfile();
+	const slots = getPlanSlots(weekStart);
 	return {
 		weekStart,
 		weekDates: weekDates(weekStart),
 		plan: getPlanStatus(weekStart),
-		slots: getPlanSlots(weekStart),
+		slots,
 		shopping: getShoppingList(weekStart),
 		summary: getPlanSummary(weekStart),
 		stores: listStores(),
 		ingredients: catalog.ingredients,
-		profile: getProfile()
+		profile,
+		recipeDetails: collectRecipeDetails(
+			slots.map((slot) => slot.recipeId),
+			catalog,
+			profile
+		)
 	};
 };
 

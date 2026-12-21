@@ -164,6 +164,25 @@ export interface ReplacementCandidate {
 	caloriesPerServing: number;
 }
 
+export interface RecipeDetailIngredient {
+	name: string;
+	amountText: string;
+}
+
+export interface RecipeDetailView {
+	id: string;
+	title: string;
+	description: string;
+	mealTypes: Meal[];
+	cuisine: string;
+	cookTimeMin: number;
+	servings: number;
+	profileServings: number;
+	caloriesPerServing: number;
+	steps: string[];
+	ingredients: RecipeDetailIngredient[];
+}
+
 export interface StoreProduct {
 	id: string;
 	storeId: string;

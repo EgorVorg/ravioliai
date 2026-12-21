@@ -60,7 +60,7 @@
 			</Card.Header>
 			<Card.Content>
 				<ul class="space-y-1 text-base">
-					{#each data.ingredients as ingredient}
+					{#each data.recipe.ingredients as ingredient}
 						<li class="flex justify-between gap-4 border-b border-dashed py-1.5 last:border-0">
 							<span>{ingredient.name}</span>
 							<span class="text-muted-foreground">{ingredient.amountText}</span>
