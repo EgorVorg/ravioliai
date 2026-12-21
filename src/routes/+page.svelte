@@ -53,7 +53,7 @@
 		const trigger = recipeTrigger;
 		recipeTrigger = null;
 		await tick();
-		trigger?.focus();
+		trigger?.focus({ preventScroll: true });
 	}
 
 	$effect(() => {
