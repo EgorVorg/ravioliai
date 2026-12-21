@@ -77,8 +77,8 @@ Create `src/lib/server/recipe-detail.test.ts`:
 
 ```ts
 import { expect, it } from 'vitest';
-import { DEFAULT_PROFILE } from '../profile';
-import { makeIngredient, makeRecipe } from './fixtures';
+import { DEFAULT_PROFILE } from './profile';
+import { makeIngredient, makeRecipe } from './domain/fixtures';
 import { collectRecipeDetails, getRecipeDetail } from './recipe-detail';
 
 const catalog = {
