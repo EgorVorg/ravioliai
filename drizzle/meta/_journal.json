@@ -29,6 +29,13 @@
 			"when": 1766300000000,
 			"tag": "0003_briefing_calories",
 			"breakpoints": true
+		},
+		{
+			"idx": 4,
+			"version": "6",
+			"when": 1766400000000,
+			"tag": "0004_stock_items",
+			"breakpoints": true
 		}
 	]
 }

@@ -100,6 +100,12 @@ export const plans = sqliteTable('plans', {
 	updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull()
 });
 
+export const stockItems = sqliteTable('stock_items', {
+	ingredientId: text('ingredient_id')
+		.primaryKey()
+		.references(() => ingredients.id, { onDelete: 'cascade' })
+});
+
 export const planSlots = sqliteTable(
 	'plan_slots',
 	{
