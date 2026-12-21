@@ -115,6 +115,23 @@ it('orders almost matches by missing count, then preference, then title', () => 
 	]);
 });
 
+it('breaks equal preference ties by title in both blocks', () => {
+	const ingredients = [makeIngredient('base'), makeIngredient('one')];
+	const recipes = [
+		makeRecipe('ready-z', { cuisine: 'обычная', ingredients: [line('base')] }),
+		makeRecipe('ready-a', { cuisine: 'обычная', ingredients: [line('base')] }),
+		makeRecipe('one-z', { cuisine: 'обычная', ingredients: [line('base'), line('one')] }),
+		makeRecipe('one-a', { cuisine: 'обычная', ingredients: [line('base'), line('one')] })
+	];
+	const result = getStockSuggestions(
+		{ ingredients, recipes },
+		profile({ likedCuisines: [] }),
+		new Set(['base'])
+	);
+	expect(result.ready.map((match) => match.recipe.id)).toEqual(['ready-a', 'ready-z']);
+	expect(result.almost.map((match) => match.recipe.id)).toEqual(['one-a', 'one-z']);
+});
+
 it('orders ready recipes by preference before title', () => {
 	const ingredients = [makeIngredient('base')];
 	const recipes = [
