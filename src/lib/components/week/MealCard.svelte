@@ -60,7 +60,7 @@
 	</div>
 
 	<div
-		class="pointer-events-none absolute inset-0 z-20 flex translate-y-full flex-col justify-end gap-2 bg-background/95 p-3 text-foreground transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-within:translate-y-0"
+		class="pointer-events-none absolute inset-0 z-20 flex translate-y-full flex-col justify-start gap-2 overflow-hidden bg-background/95 p-3 text-foreground transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-within:translate-y-0"
 		aria-hidden="true"
 	>
 		<p class="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
@@ -72,14 +72,18 @@
 			{slot.title}
 		</span>
 		{#if ingredientNames.length > 0}
-			<div class="space-y-1">
+			<div class="min-h-0 space-y-1">
 				<p class="text-[10px] tracking-[0.1em] text-muted-foreground uppercase">
 					Ингредиенты
 				</p>
-				<p class="text-xs leading-snug text-foreground/80">
-					{preview.visible.join(', ')}{#if preview.hiddenCount > 0} и ещё
-						{preview.hiddenCount}{/if}
-				</p>
+				<ul class="space-y-0.5 text-[11px] leading-snug text-foreground/80">
+					{#each preview.visible as ingredient}
+						<li class="break-words">{ingredient}</li>
+					{/each}
+					{#if preview.hiddenCount > 0}
+						<li class="text-muted-foreground">и ещё {preview.hiddenCount}</li>
+					{/if}
+				</ul>
 			</div>
 		{/if}
 	</div>
