@@ -30,9 +30,11 @@
 <div class="min-h-screen bg-background text-foreground">
 	{#if !page.url.pathname.startsWith('/onboarding')}
 		<header class="border-b">
-			<div class="mx-auto flex max-w-[2800px] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
+			<div
+				class="mx-auto flex max-w-[2800px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8"
+			>
 				<a href="/" class="text-lg font-semibold">RavioliAI</a>
-				<nav class="flex items-center gap-1">
+				<nav class="flex min-w-0 flex-wrap items-center gap-1">
 					{#each links as link (link.href)}
 						{@const Icon = link.icon}
 						<a

@@ -72,7 +72,7 @@
 					style={`--reveal-delay: ${revealDelay(recipeIndex)}ms`}
 				>
 					<article
-						class="flex h-full flex-col overflow-hidden rounded-none border bg-card transition duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
+						class="relative flex h-full flex-col overflow-hidden rounded-none border bg-card transition duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
 					>
 						<RecipeImage
 							recipeId={recipe.id}
@@ -93,13 +93,13 @@
 								<span>≈ {recipe.caloriesPerServing} ккал</span>
 							</div>
 						</div>
+						<button
+							type="button"
+							aria-label={`Открыть рецепт: ${recipe.title}`}
+							class="absolute inset-0 z-20 cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
+							onclick={(event) => openRecipe(recipe.id, event.currentTarget)}
+						></button>
 					</article>
-					<button
-						type="button"
-						aria-label={`Открыть рецепт: ${recipe.title}`}
-						class="absolute inset-0 z-20 cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
-						onclick={(event) => openRecipe(recipe.id, event.currentTarget)}
-					></button>
 				</div>
 			{/each}
 		</div>

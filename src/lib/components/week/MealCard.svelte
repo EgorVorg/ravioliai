@@ -60,31 +60,21 @@
 	</div>
 
 	<div
-		class="pointer-events-none absolute inset-0 z-20 flex translate-y-full flex-col justify-start gap-2 overflow-hidden bg-background/95 p-3 text-foreground transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-within:translate-y-0"
+		class="pointer-events-none absolute inset-0 z-20 flex translate-y-full flex-col justify-start gap-1 overflow-hidden bg-background/95 p-2 text-foreground transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-within:translate-y-0"
 		aria-hidden="true"
 	>
-		<p class="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-			<span class="tracking-[0.08em] uppercase">{MEAL_LABELS[slot.meal]}</span>
-			<span>·</span>
-			<span>{slot.cookTimeMin} мин</span>
-		</p>
-		<span class="block text-[15px] leading-tight font-semibold break-words">
+		<span class="line-clamp-2 text-sm leading-tight font-semibold break-words">
 			{slot.title}
 		</span>
 		{#if ingredientNames.length > 0}
-			<div class="min-h-0 space-y-1">
-				<p class="text-[10px] tracking-[0.1em] text-muted-foreground uppercase">
-					Ингредиенты
-				</p>
-				<ul class="space-y-0.5 text-[11px] leading-snug text-foreground/80">
-					{#each preview.visible as ingredient}
-						<li class="break-words">{ingredient}</li>
-					{/each}
-					{#if preview.hiddenCount > 0}
-						<li class="text-muted-foreground">и ещё {preview.hiddenCount}</li>
-					{/if}
-				</ul>
-			</div>
+			<ul class="space-y-0.5 text-[11px] leading-tight text-foreground/80">
+				{#each preview.visible as ingredient}
+					<li class="break-words">{ingredient}</li>
+				{/each}
+				{#if preview.hiddenCount > 0}
+					<li class="text-muted-foreground">и ещё {preview.hiddenCount}</li>
+				{/if}
+			</ul>
 		{/if}
 	</div>
 
