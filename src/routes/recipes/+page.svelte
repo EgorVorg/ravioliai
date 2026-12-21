@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { Badge } from '$lib/components/ui/badge';
 	import { Input } from '$lib/components/ui/input';
+	import RecipeDialog from '$lib/components/RecipeDialog.svelte';
+	import { RecipeDialogState } from '$lib/components/recipe-dialog-state.svelte';
 	import RecipeImage from '$lib/components/RecipeImage.svelte';
 	import { MEAL_LABELS } from '$lib/domain/labels';
 	import type { Meal } from '$lib/domain/types';
@@ -10,6 +12,11 @@
 
 	let search = $state('');
 	let meal = $state<'all' | Meal>('all');
+	const recipeDialog = new RecipeDialogState();
+
+	function openRecipe(recipeId: string, trigger: HTMLButtonElement) {
+		recipeDialog.open(data.recipeDetails[recipeId] ?? null, trigger);
+	}
 
 	const filtered = $derived(
 		data.recipes.filter((recipe) => {
@@ -60,9 +67,8 @@
 	{:else}
 		<div class="recipe-grid grid gap-5">
 			{#each filtered as recipe, recipeIndex (recipe.id)}
-				<a
-					href={`/recipes/${recipe.id}`}
-					class="reveal group block"
+				<div
+					class="reveal group relative block"
 					style={`--reveal-delay: ${revealDelay(recipeIndex)}ms`}
 				>
 					<article
@@ -88,11 +94,19 @@
 							</div>
 						</div>
 					</article>
-				</a>
+					<button
+						type="button"
+						aria-label={`Открыть рецепт: ${recipe.title}`}
+						class="absolute inset-0 z-20 cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
+						onclick={(event) => openRecipe(recipe.id, event.currentTarget)}
+					></button>
+				</div>
 			{/each}
 		</div>
 	{/if}
 </div>
+
+<RecipeDialog recipe={recipeDialog.recipe} onClose={() => recipeDialog.close()} />
 
 <style>
 	.recipe-grid {

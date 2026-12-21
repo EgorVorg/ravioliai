@@ -1,7 +1,10 @@
 import { loadCatalog } from '$lib/server/catalog';
+import { getProfile } from '$lib/server/profile';
+import { collectRecipeDetails } from '$lib/server/recipe-detail';
 
 export const load = () => {
 	const catalog = loadCatalog();
+	const profile = getProfile();
 	return {
 		recipes: catalog.recipes.map((recipe) => ({
 			id: recipe.id,
@@ -11,6 +14,11 @@ export const load = () => {
 			cuisine: recipe.cuisine,
 			cookTimeMin: recipe.cookTimeMin,
 			caloriesPerServing: recipe.caloriesPerServing
-		}))
+		})),
+		recipeDetails: collectRecipeDetails(
+			catalog.recipes.map((recipe) => recipe.id),
+			catalog,
+			profile
+		)
 	};
 };

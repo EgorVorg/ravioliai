@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { loadCatalog } from '$lib/server/catalog';
 import { getStockSuggestions, type StockMatch } from '$lib/server/domain/stock';
 import { getProfile } from '$lib/server/profile';
+import { collectRecipeDetails } from '$lib/server/recipe-detail';
 import { listStockIngredientIds, saveStockFromInput } from '$lib/server/stock-service';
 
 export const load = () => {
@@ -33,7 +34,12 @@ export const load = () => {
 			.join('\n'),
 		hasStock: stockIds.length > 0,
 		ready: suggestions.ready.map(view),
-		almost: suggestions.almost.map(view)
+		almost: suggestions.almost.map(view),
+		recipeDetails: collectRecipeDetails(
+			[...suggestions.ready, ...suggestions.almost].map((match) => match.recipe.id),
+			catalog,
+			profile
+		)
 	};
 };
 

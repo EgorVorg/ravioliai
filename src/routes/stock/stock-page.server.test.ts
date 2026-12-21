@@ -78,4 +78,17 @@ it('loads saved products and maps stock suggestions for the page', async () => {
 			missingIngredients: expect.any(Array)
 		})
 	);
+
+	const resultIds = [...new Set([...result.ready, ...result.almost].map((entry) => entry.id))].sort();
+	expect(Object.keys(result.recipeDetails).sort()).toEqual(resultIds);
+	for (const id of resultIds) {
+		expect(result.recipeDetails[id]).toEqual(
+			expect.objectContaining({
+				id,
+				ingredients: expect.any(Array),
+				steps: expect.any(Array),
+				profileServings: expect.any(Number)
+			})
+		);
+	}
 });

@@ -1,25 +1,24 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { tick } from 'svelte';
 	import * as Alert from '$lib/components/ui/alert';
 	import * as Card from '$lib/components/ui/card';
 	import { buttonVariants } from '$lib/components/ui/button';
 	import * as Tabs from '$lib/components/ui/tabs';
+	import RecipeDialog from '$lib/components/RecipeDialog.svelte';
+	import { RecipeDialogState } from '$lib/components/recipe-dialog-state.svelte';
 	import DayRow from '$lib/components/week/DayRow.svelte';
-	import RecipeDialog from '$lib/components/week/RecipeDialog.svelte';
 	import ReplaceDishDialog from '$lib/components/week/ReplaceDishDialog.svelte';
 	import WeekSidebar from '$lib/components/week/WeekSidebar.svelte';
 	import ShoppingList from '$lib/components/ShoppingList.svelte';
 	import { addDays } from '$lib/domain/dates';
 	import { cn } from '$lib/utils';
-	import type { Meal, PlanSlotView, RecipeDetailView } from '$lib/domain/types';
+	import type { Meal, PlanSlotView } from '$lib/domain/types';
 
 	let { data, form } = $props();
 
 	let tab = $state('menu');
 	let replaceTarget = $state<{ dayIndex: number; meal: Meal; date: string } | null>(null);
-	let selectedRecipe = $state<RecipeDetailView | null>(null);
-	let recipeTrigger: HTMLButtonElement | null = null;
+	const recipeDialog = new RecipeDialogState();
 
 	const active = $derived(data.plan?.active === true);
 	const generating = $derived(data.plan?.generating === true);
@@ -44,16 +43,7 @@
 	}
 
 	function openRecipe(slot: PlanSlotView, trigger: HTMLButtonElement) {
-		recipeTrigger = trigger;
-		selectedRecipe = data.recipeDetails[slot.recipeId] ?? null;
-	}
-
-	async function closeRecipe() {
-		selectedRecipe = null;
-		const trigger = recipeTrigger;
-		recipeTrigger = null;
-		await tick();
-		trigger?.focus({ preventScroll: true });
+		recipeDialog.open(data.recipeDetails[slot.recipeId] ?? null, trigger);
 	}
 
 	$effect(() => {
@@ -212,4 +202,4 @@
 	onClose={() => (replaceTarget = null)}
 />
 
-<RecipeDialog recipe={selectedRecipe} onClose={closeRecipe} />
+<RecipeDialog recipe={recipeDialog.recipe} onClose={() => recipeDialog.close()} />

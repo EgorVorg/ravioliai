@@ -3,11 +3,18 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import { Label } from '$lib/components/ui/label';
+	import RecipeDialog from '$lib/components/RecipeDialog.svelte';
+	import { RecipeDialogState } from '$lib/components/recipe-dialog-state.svelte';
 	import RecipeImage from '$lib/components/RecipeImage.svelte';
 	import { MEAL_LABELS } from '$lib/domain/labels';
 	import { revealDelay } from '$lib/motion';
 
 	let { data, form } = $props();
+	const recipeDialog = new RecipeDialogState();
+
+	function openRecipe(recipeId: string, trigger: HTMLButtonElement) {
+		recipeDialog.open(data.recipeDetails[recipeId] ?? null, trigger);
+	}
 </script>
 
 <div class="space-y-6">
@@ -82,9 +89,8 @@
 			{:else}
 				<div class="stock-grid grid gap-5">
 					{#each data.ready as recipe, recipeIndex (recipe.id)}
-						<a
-							href={`/recipes/${recipe.id}`}
-							class="reveal group block"
+						<div
+							class="reveal group relative block"
 							style={`--reveal-delay: ${revealDelay(recipeIndex)}ms`}
 						>
 							<article
@@ -106,7 +112,13 @@
 									</div>
 								</div>
 							</article>
-						</a>
+							<button
+								type="button"
+								aria-label={`Открыть рецепт: ${recipe.title}`}
+								class="absolute inset-0 z-20 cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
+								onclick={(event) => openRecipe(recipe.id, event.currentTarget)}
+							></button>
+						</div>
 					{/each}
 				</div>
 			{/if}
@@ -127,9 +139,8 @@
 			{:else}
 				<div class="stock-grid grid gap-5">
 					{#each data.almost as recipe, recipeIndex (recipe.id)}
-						<a
-							href={`/recipes/${recipe.id}`}
-							class="reveal group block"
+						<div
+							class="reveal group relative block"
 							style={`--reveal-delay: ${revealDelay(recipeIndex)}ms`}
 						>
 							<article
@@ -154,13 +165,21 @@
 									</div>
 								</div>
 							</article>
-						</a>
+							<button
+								type="button"
+								aria-label={`Открыть рецепт: ${recipe.title}`}
+								class="absolute inset-0 z-20 cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
+								onclick={(event) => openRecipe(recipe.id, event.currentTarget)}
+							></button>
+						</div>
 					{/each}
 				</div>
 			{/if}
 		</section>
 	{/if}
 </div>
+
+<RecipeDialog recipe={recipeDialog.recipe} onClose={() => recipeDialog.close()} />
 
 <style>
 	.stock-grid {
