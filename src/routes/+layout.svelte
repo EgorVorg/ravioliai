@@ -1,5 +1,6 @@
 <script lang="ts">
 	import './layout.css';
+	import { CalendarBlank, ForkKnife, House, Storefront, UserCircle } from 'phosphor-svelte';
 	import favicon from '$lib/assets/favicon.svg';
 	import { page } from '$app/state';
 	import { buttonVariants } from '$lib/components/ui/button';
@@ -8,11 +9,11 @@
 	let { children } = $props();
 
 	const links = [
-		{ href: '/', label: 'План' },
-		{ href: '/recipes', label: 'Рецепты' },
-		{ href: '/stock', label: 'Что дома' },
-		{ href: '/stores', label: 'Магазины' },
-		{ href: '/profile', label: 'Профиль' }
+		{ href: '/', label: 'План', icon: CalendarBlank },
+		{ href: '/recipes', label: 'Рецепты', icon: ForkKnife },
+		{ href: '/stock', label: 'Что дома', icon: House },
+		{ href: '/stores', label: 'Магазины', icon: Storefront },
+		{ href: '/profile', label: 'Профиль', icon: UserCircle }
 	];
 
 	function isActive(href: string, pathname: string): boolean {
@@ -33,16 +34,18 @@
 				<a href="/" class="text-lg font-semibold">RavioliAI</a>
 				<nav class="flex items-center gap-1">
 					{#each links as link (link.href)}
+						{@const Icon = link.icon}
 						<a
 							href={link.href}
 							class={cn(
 								buttonVariants({
 									variant: isActive(link.href, page.url.pathname) ? 'default' : 'ghost',
-									size: 'default'
+									size: 'lg'
 								}),
-								'text-sm'
+								'gap-2 text-sm'
 							)}
 						>
+							<Icon class="size-[18px]" aria-hidden="true" />
 							{link.label}
 						</a>
 					{/each}
