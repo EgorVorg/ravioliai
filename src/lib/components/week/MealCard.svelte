@@ -32,7 +32,7 @@
 </script>
 
 <article
-	class="reveal group relative aspect-square min-w-0 overflow-hidden rounded-none border bg-card transition duration-200 hover:border-foreground/20 hover:shadow-lg"
+	class="reveal group relative flex aspect-square min-w-0 flex-col justify-end overflow-hidden rounded-none border bg-card transition duration-200 hover:border-foreground/20 hover:shadow-lg"
 	style={`--reveal-delay: ${revealDelay}ms`}
 >
 	<RecipeImage
