@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
 	import { formatAmount } from '$lib/domain/format';
+	import { revealDelay } from '$lib/motion';
 	import { CATEGORY_LABELS } from '$lib/domain/labels';
 	import {
 		resolveStoreSelection,
@@ -123,12 +124,12 @@
 </script>
 
 {#if items.length === 0}
-	<div class="rounded-none border bg-card p-6">
+	<div class="reveal rounded-none border bg-card p-6">
 		<p class="text-base text-muted-foreground">Список появится после сборки меню.</p>
 	</div>
 {:else}
 	<div class="space-y-4">
-		<div class="rounded-none border bg-card p-4 sm:p-5">
+		<div class="reveal rounded-none border bg-card p-4 sm:p-5">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<p class="text-sm text-muted-foreground">Куплено</p>
@@ -177,8 +178,11 @@
 			</div>
 		</div>
 
-		{#each groups as group (group.category)}
-			<section class="rounded-none border bg-card/60 p-4 sm:p-5">
+		{#each groups as group, groupIndex (group.category)}
+			<section
+				class="reveal rounded-none border bg-card/60 p-4 sm:p-5"
+				style={`--reveal-delay: ${revealDelay(groupIndex + 1)}ms`}
+			>
 				<h3 class="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
 					{CATEGORY_LABELS[group.category]}
 				</h3>

@@ -5,6 +5,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { calculateCalorieTarget } from '$lib/domain/calorie-target';
+	import { revealDelay } from '$lib/motion';
 
 	let { data, form } = $props();
 
@@ -22,7 +23,7 @@
 </script>
 
 <div class="space-y-6">
-	<div class="flex flex-wrap items-start justify-between gap-4">
+	<div class="reveal flex flex-wrap items-start justify-between gap-4">
 		<div>
 			<h1 class="text-3xl font-semibold">Профиль</h1>
 			<p class="text-base text-muted-foreground">
@@ -57,7 +58,7 @@
 	{/if}
 
 	<form method="POST" class="space-y-6">
-		<Card.Root>
+		<Card.Root class="reveal" style={`--reveal-delay: ${revealDelay(1)}ms`}>
 			<Card.Header>
 				<Card.Title class="text-base">Основное</Card.Title>
 				<Card.Description class="text-sm">Приёмы пищи, порции и ограничения.</Card.Description>
@@ -144,7 +145,7 @@
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root>
+		<Card.Root class="reveal" style={`--reveal-delay: ${revealDelay(2)}ms`}>
 			<Card.Header>
 				<Card.Title class="text-base">Цель и параметры</Card.Title>
 				<Card.Description class="text-sm">
@@ -271,7 +272,7 @@
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root>
+		<Card.Root class="reveal" style={`--reveal-delay: ${revealDelay(3)}ms`}>
 			<Card.Header>
 				<Card.Title class="text-base">Предпочтения</Card.Title>
 				<Card.Description class="text-sm">

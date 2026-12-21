@@ -20,7 +20,7 @@
 	);
 </script>
 
-<aside class="w-full shrink-0 space-y-5 lg:sticky lg:top-8 lg:w-56">
+<aside class="reveal w-full shrink-0 space-y-5 lg:sticky lg:top-8 lg:w-56">
 	<div class="space-y-1">
 		<p class="text-xs tracking-[0.14em] text-muted-foreground uppercase">Ваш план</p>
 		<h1 class="text-2xl font-semibold">Меню на неделю</h1>

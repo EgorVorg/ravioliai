@@ -4,6 +4,7 @@
 	import * as Card from '$lib/components/ui/card';
 	import RecipeImage from '$lib/components/RecipeImage.svelte';
 	import { MEAL_LABELS } from '$lib/domain/labels';
+	import { revealDelay } from '$lib/motion';
 
 	let { data } = $props();
 	let cameFromRecipes = $state(false);
@@ -24,13 +25,16 @@
 <div class="space-y-6">
 	<a
 		href="/recipes"
-		class="text-sm text-muted-foreground hover:underline"
+		class="reveal text-sm text-muted-foreground hover:underline"
 		onclick={backToRecipes}
 	>
 		← Все рецепты
 	</a>
 
-	<div class="grid gap-6 md:grid-cols-[minmax(0,360px)_1fr] md:items-start">
+	<div
+		class="reveal grid gap-6 md:grid-cols-[minmax(0,360px)_1fr] md:items-start"
+		style={`--reveal-delay: ${revealDelay(1)}ms`}
+	>
 		<RecipeImage recipeId={data.recipe.id} alt={data.recipe.title} class="rounded-none border" />
 		<div class="space-y-2">
 			<h1 class="text-3xl font-semibold">{data.recipe.title}</h1>
@@ -51,7 +55,7 @@
 	</div>
 
 	<div class="grid gap-6 md:grid-cols-[1fr_1.4fr]">
-		<Card.Root>
+		<Card.Root class="reveal" style={`--reveal-delay: ${revealDelay(2)}ms`}>
 			<Card.Header>
 				<Card.Title class="text-base">Ингредиенты</Card.Title>
 				<Card.Description class="text-sm">
@@ -70,7 +74,7 @@
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root>
+		<Card.Root class="reveal" style={`--reveal-delay: ${revealDelay(3)}ms`}>
 			<Card.Header>
 				<Card.Title class="text-base">Приготовление</Card.Title>
 			</Card.Header>

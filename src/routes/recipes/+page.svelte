@@ -4,6 +4,7 @@
 	import RecipeImage from '$lib/components/RecipeImage.svelte';
 	import { MEAL_LABELS } from '$lib/domain/labels';
 	import type { Meal } from '$lib/domain/types';
+	import { revealDelay } from '$lib/motion';
 
 	let { data } = $props();
 
@@ -23,7 +24,7 @@
 </script>
 
 <div class="space-y-6">
-	<div class="flex flex-wrap items-end justify-between gap-4">
+	<div class="reveal flex flex-wrap items-end justify-between gap-4">
 		<div class="space-y-1">
 			<h1 class="text-3xl font-semibold">Рецепты</h1>
 			<p class="text-base text-muted-foreground">Все рецепты из базы.</p>
@@ -51,15 +52,19 @@
 	</div>
 
 	{#if filtered.length === 0}
-		<p class="text-base text-muted-foreground">
+		<p class="reveal text-base text-muted-foreground">
 			{data.recipes.length === 0
 				? 'Рецептов пока нет. Запустите npm run db:seed.'
 				: 'Ничего не найдено.'}
 		</p>
 	{:else}
 		<div class="recipe-grid grid gap-5">
-			{#each filtered as recipe (recipe.id)}
-				<a href={`/recipes/${recipe.id}`} class="group block">
+			{#each filtered as recipe, recipeIndex (recipe.id)}
+				<a
+					href={`/recipes/${recipe.id}`}
+					class="reveal group block"
+					style={`--reveal-delay: ${revealDelay(recipeIndex)}ms`}
+				>
 					<article
 						class="flex h-full flex-col overflow-hidden rounded-none border bg-card transition duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-lg"
 					>

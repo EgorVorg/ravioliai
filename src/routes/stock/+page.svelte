@@ -5,19 +5,23 @@
 	import { Label } from '$lib/components/ui/label';
 	import RecipeImage from '$lib/components/RecipeImage.svelte';
 	import { MEAL_LABELS } from '$lib/domain/labels';
+	import { revealDelay } from '$lib/motion';
 
 	let { data, form } = $props();
 </script>
 
 <div class="space-y-6">
-	<div class="space-y-1">
+	<div class="reveal space-y-1">
 		<h1 class="text-3xl font-semibold">Что есть дома</h1>
 		<p class="text-base text-muted-foreground">
 			Введите продукты, которые у вас есть, и посмотрите, что из них можно приготовить.
 		</p>
 	</div>
 
-	<section class="max-w-3xl space-y-4 border bg-card/40 p-4 sm:p-5">
+	<section
+		class="reveal max-w-3xl space-y-4 border bg-card/40 p-4 sm:p-5"
+		style={`--reveal-delay: ${revealDelay(1)}ms`}
+	>
 		<form method="POST" class="space-y-3">
 			<div class="space-y-2">
 				<Label for="stock-products" class="text-sm">Продукты дома</Label>
@@ -56,7 +60,7 @@
 	</section>
 
 	{#if !data.hasStock}
-		<div class="rounded-none border bg-card p-6">
+		<div class="reveal rounded-none border bg-card p-6">
 			<p class="text-base text-muted-foreground">
 				Добавьте продукты, которые есть дома, — и здесь появятся блюда, которые можно приготовить
 				сейчас или с небольшим дополнением.
@@ -64,7 +68,10 @@
 		</div>
 	{:else}
 		<section class="space-y-4">
-			<div class="flex items-baseline gap-2">
+			<div
+				class="reveal flex items-baseline gap-2"
+				style={`--reveal-delay: ${revealDelay(2)}ms`}
+			>
 				<h2 class="text-xl font-semibold">Можно приготовить сейчас</h2>
 				<span class="text-sm text-muted-foreground">{data.ready.length}</span>
 			</div>
@@ -74,8 +81,12 @@
 				</p>
 			{:else}
 				<div class="stock-grid grid gap-5">
-					{#each data.ready as recipe (recipe.id)}
-						<a href={`/recipes/${recipe.id}`} class="group block">
+					{#each data.ready as recipe, recipeIndex (recipe.id)}
+						<a
+							href={`/recipes/${recipe.id}`}
+							class="reveal group block"
+							style={`--reveal-delay: ${revealDelay(recipeIndex)}ms`}
+						>
 							<article
 								class="flex h-full flex-col overflow-hidden rounded-none border bg-card transition-colors hover:border-foreground/20 hover:shadow-md"
 							>
@@ -102,7 +113,10 @@
 		</section>
 
 		<section class="space-y-4">
-			<div class="flex items-baseline gap-2">
+			<div
+				class="reveal flex items-baseline gap-2"
+				style={`--reveal-delay: ${revealDelay(3)}ms`}
+			>
 				<h2 class="text-xl font-semibold">Не хватает 1–2 продуктов</h2>
 				<span class="text-sm text-muted-foreground">{data.almost.length}</span>
 			</div>
@@ -112,8 +126,12 @@
 				</p>
 			{:else}
 				<div class="stock-grid grid gap-5">
-					{#each data.almost as recipe (recipe.id)}
-						<a href={`/recipes/${recipe.id}`} class="group block">
+					{#each data.almost as recipe, recipeIndex (recipe.id)}
+						<a
+							href={`/recipes/${recipe.id}`}
+							class="reveal group block"
+							style={`--reveal-delay: ${revealDelay(recipeIndex)}ms`}
+						>
 							<article
 								class="flex h-full flex-col overflow-hidden rounded-none border bg-card transition-colors hover:border-foreground/20 hover:shadow-md"
 							>

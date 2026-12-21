@@ -87,7 +87,7 @@
 
 	<div class="min-w-0 flex-1">
 		<Tabs.Root bind:value={tab} class="gap-4">
-			<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+			<div class="reveal flex flex-wrap items-center gap-x-4 gap-y-2">
 				<Tabs.List>
 					<Tabs.Trigger value="menu" class="text-sm">Меню</Tabs.Trigger>
 					<Tabs.Trigger value="shopping" class="text-sm">Покупки</Tabs.Trigger>
@@ -138,7 +138,8 @@
 			{/if}
 
 			<Tabs.Content value="menu" class="space-y-4">
-				{#if active}
+				{#if tab === 'menu'}
+					{#if active}
 					{#if data.slots.length > 0}
 						<div class="rounded-none border bg-card/40 px-4 sm:px-5">
 							{#each days as day (day.date)}
@@ -156,7 +157,7 @@
 							{/each}
 						</div>
 					{:else}
-						<Card.Root>
+						<Card.Root class="reveal">
 							<Card.Header>
 								<Card.Title>В меню пока нет блюд</Card.Title>
 								<Card.Description>Соберите меню заново.</Card.Description>
@@ -164,7 +165,7 @@
 						</Card.Root>
 					{/if}
 				{:else if generating}
-					<div class="space-y-4" aria-label="Собираем меню">
+					<div class="reveal space-y-4" aria-label="Собираем меню">
 						{#each days as day (day.date)}
 							<div class="animate-pulse space-y-3 rounded-none border p-4">
 								<div class="h-4 w-40 rounded-none bg-muted"></div>
@@ -177,7 +178,7 @@
 						{/each}
 					</div>
 				{:else}
-					<Card.Root>
+					<Card.Root class="reveal">
 						<Card.Header>
 							<Card.Title>Меню ещё не собрано</Card.Title>
 							<Card.Description>
@@ -187,16 +188,19 @@
 						</Card.Header>
 					</Card.Root>
 				{/if}
+				{/if}
 			</Tabs.Content>
 
 			<Tabs.Content value="shopping">
-				<ShoppingList
-					items={data.shopping ?? []}
-					weekStart={data.weekStart}
-					stores={data.stores}
-					ingredients={data.ingredients}
-					profile={data.profile}
-				/>
+				{#if tab === 'shopping'}
+					<ShoppingList
+						items={data.shopping ?? []}
+						weekStart={data.weekStart}
+						stores={data.stores}
+						ingredients={data.ingredients}
+						profile={data.profile}
+					/>
+				{/if}
 			</Tabs.Content>
 		</Tabs.Root>
 	</div>

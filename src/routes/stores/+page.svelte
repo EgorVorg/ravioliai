@@ -3,6 +3,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
+	import { revealDelay } from '$lib/motion';
 
 	let { data, form } = $props();
 
@@ -12,7 +13,7 @@
 </script>
 
 <div class="space-y-6">
-	<div class="space-y-1">
+	<div class="reveal space-y-1">
 		<h1 class="text-3xl font-semibold">Магазины</h1>
 		<p class="text-base text-muted-foreground">
 			Добавьте магазин и вставьте список товаров. Сопоставление с ингредиентами подберётся
@@ -27,7 +28,10 @@
 		</Alert.Root>
 	{/if}
 
-	<section class="max-w-4xl border bg-card/40 p-4 sm:p-5">
+	<section
+		class="reveal max-w-4xl border bg-card/40 p-4 sm:p-5"
+		style={`--reveal-delay: ${revealDelay(1)}ms`}
+	>
 		<h2 class="text-lg font-semibold">Добавить магазин</h2>
 		<form method="POST" action="?/create" class="mt-4 space-y-4">
 			<div class="space-y-1">
@@ -59,11 +63,14 @@
 	</section>
 
 	{#if data.stores.length === 0}
-		<p class="text-base text-muted-foreground">Магазинов пока нет.</p>
+		<p class="reveal text-base text-muted-foreground">Магазинов пока нет.</p>
 	{:else}
 		<div class="space-y-4">
-			{#each data.stores as store (store.id)}
-				<section class="border bg-card/40 p-4 sm:p-5">
+			{#each data.stores as store, storeIndex (store.id)}
+				<section
+					class="reveal border bg-card/40 p-4 sm:p-5"
+					style={`--reveal-delay: ${revealDelay(storeIndex + 2)}ms`}
+				>
 					<div class="flex flex-wrap items-start justify-between gap-4">
 						<div class="space-y-1">
 							<h2 class="text-xl font-semibold">{store.name}</h2>

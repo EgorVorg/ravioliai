@@ -10,13 +10,15 @@
 		ingredientNames,
 		disabled = false,
 		onReplace,
-		onOpen
+		onOpen,
+		revealDelay = 0
 	}: {
 		slot: PlanSlotView;
 		ingredientNames: string[];
 		disabled?: boolean;
 		onReplace: (slot: PlanSlotView) => void;
 		onOpen: (slot: PlanSlotView, trigger: HTMLButtonElement) => void;
+		revealDelay?: number;
 	} = $props();
 
 	const MEAL_EMOJI: Record<Meal, string> = {
@@ -30,7 +32,8 @@
 </script>
 
 <article
-	class="group relative aspect-square min-w-0 overflow-hidden rounded-none border bg-card transition duration-200 hover:border-foreground/20 hover:shadow-lg"
+	class="reveal group relative aspect-square min-w-0 overflow-hidden rounded-none border bg-card transition duration-200 hover:border-foreground/20 hover:shadow-lg"
+	style={`--reveal-delay: ${revealDelay}ms`}
 >
 	<RecipeImage
 		recipeId={slot.recipeId}
